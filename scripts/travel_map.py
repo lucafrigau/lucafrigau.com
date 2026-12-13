@@ -54,6 +54,10 @@ SMALLEST = 235               # the narrowest map: 235 px wide on a screen 320 pi
 # Layers: name, size of the markers (times R), minimum distance between the
 # centres of two markers in SVG units (24 CSS pixels at the smallest width).
 LAYERS = (("wide", 1.0, 24 * W / NARROW), ("narrow", 1.4, 24 * W / SMALLEST))
+# Positions are written with one decimal, which can shorten the distance
+# between two centres by up to 0.15 units: markers closer than the minimum
+# distance plus SLACK / 2 are moved apart to the minimum distance plus SLACK.
+SLACK = 0.3
 KINDS = {"visit": ("Visiting position", "Visiting positions"),
          "talk": ("Conference presentation", "Conference presentations")}
 REQUIRED = {"visit": ("name", "host", "topic", "city", "country", "year", "dates", "lat", "lon", "source"),
@@ -213,14 +217,14 @@ def markers(acts, view, only, need):
         a["y"] = (a["y"] * na + b["y"] * nb) / (na + nb)
         a["places"] += b["places"]
         a["acts"] += b["acts"]
-    for _ in range(50):  # move apart markers of different kinds
+    for _ in range(50):  # move apart markers of different kinds (see SLACK)
         moved = False
         for i, a in enumerate(marks):
             for b in marks[i + 1:]:
                 d = math.dist((a["x"], a["y"]), (b["x"], b["y"]))
-                if d < need:
+                if d < need + SLACK / 2:
                     ux, uy = ((b["x"] - a["x"]) / d, (b["y"] - a["y"]) / d) if d else (1, 0)
-                    push = (need - d) / 2
+                    push = (need + SLACK - d) / 2
                     a["x"], a["y"] = a["x"] - ux * push, a["y"] - uy * push
                     b["x"], b["y"] = b["x"] + ux * push, b["y"] + uy * push
                     moved = True

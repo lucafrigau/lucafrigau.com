@@ -7,6 +7,11 @@
 #          are written from the project folder, e.g. research/heaping.qmd)
 
 news:
+  - date: 2026-12
+    text: >
+      Invited talk at CFE-CMStatistics 2026 in Berlin: *Scalable clustering
+      with a co-occurrence overlap space and calibrated abstention*.
+
   - date: 2026-10
     text: >
       [AnalisiMercato](software.qmd#sw-analisimercato), a jamovi module for my

@@ -93,6 +93,8 @@ my work.
 
 ## University and public roles
 
+- Member of the board of the PhD program in Data Science, University of
+  Cagliari, run jointly with five other Italian universities (since 2026).
 - Member of the board of the PhD program in Economics and Business Sciences,
   University of Cagliari (since 2019).
 - Member of the Joint Teacher–Student Committee (CPDS) of the Department of

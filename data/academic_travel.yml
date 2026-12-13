@@ -104,6 +104,21 @@ activities:
   # Conference presentations ------------------------------------------------
 
   - type: talk
+    name: CFE-CMStatistics
+    event: >-
+      20th International Joint Conference on Computational and Financial
+      Econometrics and Computational and Methodological Statistics
+    title: "Scalable clustering with a co-occurrence overlap space and calibrated abstention"
+    invited: true
+    city: Berlin
+    country: Germany
+    year: 2026
+    dates: 12–14 December 2026
+    lat: 52.52
+    lon: 13.40
+    source: CV, Conference presentations
+
+  - type: talk
     name: ISI World Statistics Congress
     event: 65th International Statistical Institute World Statistics Congress
     title: "Selecting Between Clustering Methods: An Innovative Approach"

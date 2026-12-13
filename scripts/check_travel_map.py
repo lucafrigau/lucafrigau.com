@@ -56,6 +56,11 @@ MARKERS = r"""
                title: !!m.querySelector("title") }))
 """
 
+# Number of markers of each layer (wide maps, narrow maps) in both maps.
+LAYER_SIZES = r"""
+["wide", "narrow"].map(n => document.querySelectorAll(".tm-layer--" + n + " .tm-mark").length)
+"""
+
 # State of the panel of a marker: geometry and contrast of its text.
 STATE = r"""
 (id => {
@@ -227,10 +232,12 @@ def run(port, base, scheme, shots):
         evaluate(page, "document.fonts.ready")
         where = f"{scheme} {name}"
         marks = evaluate(page, MARKERS)
+        sizes = evaluate(page, LAYER_SIZES)
         bad = [m["id"] for m in marks if m["role"] != "button" or m["tabindex"] != "0" or not m["label"]
                or m["described"] != m["id"] or m["tooltip"] != "tooltip" or m["title"]]
-        if len(marks) not in (19, 13) or bad:  # 6 + 13 markers on wide maps, 5 + 8 on narrow ones
-            problems.append(f"{where}: {len(marks)} markers; not buttons described by their panel: {bad}")
+        if len(marks) not in sizes or bad:  # all the markers of one layer, wide or narrow
+            problems.append(f"{where}: {len(marks)} markers (wide and narrow layers: {sizes}); "
+                            f"not buttons described by their panel: {bad}")
         # The markers of the hidden layer must not be buttons or reachable
         # with Tab (some browsers let hidden SVG elements take the focus).
         hidden = evaluate(page, '[...document.querySelectorAll(".tm-mark")]'
