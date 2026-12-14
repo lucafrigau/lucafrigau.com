@@ -46,7 +46,7 @@ research:
         remain easy to read.
       story: research/oblique-trees.qmd
       image: assets/img/stories/oblique-oblique.svg
-      publications: [carta2025tree, carta2025weighted, carta2025feature, carta2026interpretable]
+      publications: [carta2026oblique, carta2025tree, carta2025weighted, carta2025feature, carta2026interpretable]
 
     - id: text-mining
       title: Text mining and topic modeling

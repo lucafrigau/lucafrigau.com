@@ -42,7 +42,8 @@ Key paper
 :   *Computational Statistics* 2025 (open access)
 
 Latest
-:   An interpretable ensemble of oblique trees (IFCS 2026)
+:   Oblique random forests for regression (*Advances in Data Analysis and
+    Classification*, 2026)
 :::
 
 ## The question
@@ -156,6 +157,8 @@ applied to the wages of STEM graduates in Italy
 decision trees for regression ({{< cite carta2026novel text="ISI 2025" >}}),
 and an interpretable ensemble of oblique trees based on weighted support
 vector machines ({{< cite carta2026interpretable text="IFCS 2026" >}}).
+Oblique random forests for regression, built with weighted support vector
+machines, are the subject of the latest article ({{< cite carta2026oblique >}}).
 
 ## Multivariate regression trees for territorial data [2023–2026]{.period} {#mrt}
 

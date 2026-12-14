@@ -46,7 +46,9 @@ my work.
   (2019–2021).
 - **Scientific program committees:** IFCS 2026, ISBIS 2025, CLADAG 2025,
   ECDA 2022, CLADAG 2021, y-BIS 2019 and y-BIS 2017.
-- **Conference organization:** coordinator of the local organizing committee of
+- **Conference organization:** co-chair of the University of Cagliari's local
+  organizing committee of the IMS International Conference on Statistics and
+  Data Science (ICSDS 2027); coordinator of the local organizing committee of
   the 50th Scientific Meeting of the Italian Statistical Society (SIS 2021) at
   the University of Cagliari; member of the local organizing committees of
   PrefStat 2024, CLADAG 2015 and SIS 2014.

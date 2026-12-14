@@ -199,6 +199,11 @@ Regole utili:
 - **Pubblicazioni selezionate**: `selected` in `keywords` le mostra nella
   sezione *Selected publications*. Conviene tenerne 5-7. Le quattro della
   Home si scelgono per chiave in `index.qmd`.
+- **Articoli online first** (pubblicati online, ancora senza fascicolo): si
+  inseriscono senza `volume`, `number` e `pages`, e il sito mostra rivista e
+  anno. Le pagine della versione online first (per esempio `1-42`) non vanno
+  messe, perché cambiano nel fascicolo. Quando la rivista assegna volume e
+  pagine, si aggiungono alla voce.
 - **Riassunto in una frase**: `annote = {...}` (campo BibTeX standard) compare
   sotto la voce. Scriverlo in modo comprensibile anche a chi non è del
   settore.
