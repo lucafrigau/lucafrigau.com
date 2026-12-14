@@ -3,6 +3,8 @@ title: Story
 publications:
   file: data/sample.bib
   highlight: Frigau
+person:
+  url: https://example.org/
 ---
 
 ::: {.story-header}

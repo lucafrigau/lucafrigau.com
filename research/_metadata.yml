@@ -1,0 +1,6 @@
+# Settings shared by the research stories in this folder.
+#
+# The class marks the story pages for the stylesheet: between 768 and 991 px
+# their "At a glance" box goes in the text column (assets/scss/theme.scss,
+# "Story pages").
+body-classes: story-page

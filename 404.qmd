@@ -4,6 +4,10 @@ subtitle: The page you are looking for does not exist or has moved.
 description: Page not found.
 search: false
 sitemap: false
+# A missing page has no canonical address and should not be indexed.
+canonical-url: false
+include-in-header:
+  text: <meta name="robots" content="noindex">
 ---
 
 Try the [home page](index.qmd), or go directly to

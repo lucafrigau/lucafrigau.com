@@ -1,0 +1,31 @@
+# Thesis proposals (Teaching page, section "Supervision": {{< theses >}}).
+#
+# Only proposals written or approved by Luca go here, and only those with
+# status "open" are shown: with no open proposal nothing appears on the site.
+# Students are never named. This repository is public, so a proposal with
+# another status is still readable on GitHub.
+#
+# Fields:
+#   id             identifier (lowercase letters, digits, hyphens)
+#   title          title of the proposal
+#   level          bachelor | master | phd
+#   area           id of a research area in data/research.yml (optional)
+#   description    the problem and the aims, two to four sentences (Markdown allowed)
+#   methods        statistical methods and software involved (optional)
+#   prerequisites  what the student should know beforehand (optional)
+#   status         open | assigned | closed (only "open" is shown)
+#
+# Template (copy it below `theses:`, remove the "#" and the "[]" after
+# `theses:`, then edit):
+#
+#  - id: my-proposal
+#    title: Title of the proposal
+#    level: master
+#    area: clustering
+#    description: >
+#      The problem, why it matters and what the thesis should achieve.
+#    methods: Cluster analysis and validation indexes, in R.
+#    prerequisites: Multivariate statistics; basic R.
+#    status: open
+
+theses: []

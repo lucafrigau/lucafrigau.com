@@ -1,9 +1,8 @@
 ---
 pagetitle: Statistical image analysis
 description: >-
-  How a line of research on images of seeds developed: segmentation by
-  background subtraction, classification of seeds, validation of segmentation
-  with classifiers, and PARSEG. A research story by Luca Frigau.
+  A research story by Luca Frigau on images of seeds: segmentation by
+  background subtraction, classification, validation of segmentation, PARSEG.
 title-block-style: none
 ---
 

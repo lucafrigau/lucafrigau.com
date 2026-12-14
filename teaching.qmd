@@ -58,3 +58,5 @@ I supervise bachelor's and master's theses in statistics, data science and
 quantitative marketing, and doctoral research in Economics and Business
 Sciences. Recent doctoral supervision: Andrea Carta, *Essays on Nonparametric
 Prediction Models* (PhD in Economics and Business Sciences, 37th cycle).
+
+{{< theses >}}

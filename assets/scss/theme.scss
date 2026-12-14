@@ -60,6 +60,14 @@ $toc-font-size: 0.9rem;
 $toc-active-border: $accent;
 $toc-inactive-border: $rule;
 
+// Corner radii: form fields, buttons and small boxes; cards and panels;
+// large cards (research areas, software); pills (rounded ends). Tiny marks
+// keep their own values (2-5 px).
+$radius-sm: 6px !default;
+$radius-md: 8px !default;
+$radius-lg: 10px !default;
+$radius-pill: 999px !default;
+
 
 /*-- scss:rules --*/
 
@@ -440,6 +448,13 @@ main.content {
   margin-bottom: 1rem;
 }
 
+// The sentence under the tagline (.lead): what the research is about.
+.hero .hero-summary p {
+  color: $ink-2;
+  max-width: 36em;
+  margin-bottom: 0.75rem;
+}
+
 .hero .affiliation {
   color: $ink-3;
   margin-bottom: 0;
@@ -552,7 +567,7 @@ main.content {
     min-height: 2.5rem;
     padding: 0.4rem 0.85rem;
     border: 1px solid $rule-strong;
-    border-radius: 999px;
+    border-radius: $radius-pill;
     color: $ink-2;
     font-size: 0.94rem;
     font-weight: 500;
@@ -623,7 +638,7 @@ main.content {
 
   li {
     padding: 0.12rem 0.65rem;
-    border-radius: 999px;
+    border-radius: $radius-pill;
     background: $accent-soft;
     color: $accent-strong;
     font-size: 0.83rem;
@@ -771,6 +786,118 @@ main.content {
   }
 }
 
+// Research line of an entry, linking to its story (full lists).
+.pub-line {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+// Search and filters of the list of publications (assets/js/pub-search.js).
+.pub-search {
+  margin: 0 0 1rem;
+  padding: 1rem 1.1rem 0.85rem;
+  border: 1px solid $rule;
+  border-radius: $radius-md;
+  background: $card;
+}
+
+.pub-search__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.pub-search__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+
+  label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: $ink-2;
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.6rem;
+    font: inherit;
+    font-size: 1rem;
+    color: $ink;
+    background-color: $paper;
+    border: 1px solid $rule-strong;
+    border-radius: $radius-sm;
+  }
+
+  input:focus-visible,
+  select:focus-visible {
+    outline: 3px solid $accent;
+    outline-offset: 1px;
+  }
+}
+
+// Two columns: search box on the whole width, then research line and type,
+// then the years. On phones the line and the type take the whole width, so
+// that their longest options ("Trees and classification", "Conference
+// contributions") are not cut off.
+.pub-search__field--query {
+  grid-column: 1 / -1;
+}
+
+@include media-breakpoint-down(sm) {
+  .pub-search__field--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.pub-search__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.85rem;
+}
+
+.pub-search__status {
+  margin: 0;
+  font-size: 0.95rem;
+  color: $ink-2;
+}
+
+.pub-search__reset {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.85rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: $accent;
+  background: transparent;
+  border: 1px solid $rule-strong;
+  border-radius: $radius-sm;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $accent;
+  }
+}
+
+.pub-search__fallback {
+  color: $ink-2;
+}
+
 .pub-cite {
   // Quarto gives every <details> a bottom margin, which would lift "Cite"
   // above the other items of the row.
@@ -809,7 +936,7 @@ main.content {
     padding: 0.75rem 1rem;
     background: $surface;
     border: 1px solid $rule;
-    border-radius: 6px;
+    border-radius: $radius-sm;
     color: $ink;
     font-size: 0.78rem;
   }
@@ -870,7 +997,7 @@ main.content .pub-year {
 
 .pub-details {
   border: 1px solid $rule;
-  border-radius: 6px;
+  border-radius: $radius-sm;
   background: $card;
   padding: 0 1.25rem;
 
@@ -915,7 +1042,7 @@ main.content .pub-year {
   padding: 1.4rem 1.5rem 1.3rem;
   background: $card;
   border: 1px solid $rule;
-  border-radius: 8px;
+  border-radius: $radius-md;
   color: $ink;
 }
 
@@ -1071,7 +1198,7 @@ main.content .courses dl {
   border-left: 3px solid $accent;
   background: $accent-soft;
   color: $ink;
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 $radius-sm $radius-sm 0;
 
   p:last-child {
     margin-bottom: 0;
@@ -1097,7 +1224,7 @@ main.content .courses dl {
   aspect-ratio: 760 / 420;
   overflow: hidden;
   border: 1px solid $rule;
-  border-radius: 10px;
+  border-radius: $radius-lg;
 
   svg {
     display: block;
@@ -1203,7 +1330,7 @@ main.content .courses dl {
   overflow: hidden;
   background: $card;
   border: 1px solid $rule;
-  border-radius: 10px;
+  border-radius: $radius-lg;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 
   &:hover,
@@ -1259,7 +1386,7 @@ main.content .story-card__title {
       content: "";
       position: absolute;
       inset: 0;
-      border-radius: 10px;
+      border-radius: $radius-lg;
     }
 
     &:focus-visible {
@@ -1290,7 +1417,6 @@ main.content .story-card__title {
   text-decoration: underline;
 }
 
-// Story pages
 .story-header {
   margin: clamp(1.75rem, 4vw, 3rem) 0 2.5rem;
 
@@ -1378,13 +1504,46 @@ main.content .glance dl {
   }
 }
 
+// Between 768 and 991 px Quarto keeps the margin column on pages with margin
+// content, and that grid needs at least 500 px of text plus the margin: the
+// stories scrolled sideways by up to 41 px at 768 px. In this range the box
+// already has the inline style above, so the stories use Quarto's grid for
+// pages without margin content (its "fullcontent" grid at these widths) and
+// the box goes in the text column, as on phones. body.story-page comes from
+// research/_metadata.yml.
+@media (min-width: 768px) and (max-width: 991.98px) {
+  body.story-page:not(.floating):not(.docked) .page-columns {
+    grid-template-columns:
+      [screen-start] 2.5rem
+      [screen-start-inset page-start page-start-inset body-start-outset] 5fr
+      [body-start] 2.5rem
+      [body-content-start] minmax(500px, calc(780px - 5rem))
+      [body-content-end] 2.5rem
+      [body-end body-end-outset page-end-inset page-end] 5fr
+      [screen-end-inset] 2.5rem
+      [screen-end];
+  }
+
+  body.story-page .column-margin {
+    grid-column: body-content-start / body-content-end !important;
+  }
+
+  // As Quarto does below 768 px: the container of the box takes the height
+  // of the box, so that "Explore this story" and the text start below it
+  // instead of being drawn under it.
+  body.story-page .no-row-height {
+    height: initial;
+    overflow: initial;
+  }
+}
+
 // "Explore this story": links to the sections of a research story, with
 // their years (_extensions/site/contents.lua).
 .story-contents {
   margin: 0 0 2.5rem;
   padding: 0.85rem 1.1rem 0.9rem;
   border: 1px solid $rule;
-  border-radius: 8px;
+  border-radius: $radius-md;
   font-family: $font-sans;
 
   .story-contents__title {
@@ -1461,7 +1620,7 @@ main.content .glance dl {
   padding: 0.85rem 0.85rem 0.7rem;
   background: $figure-bg;
   border: 1px solid $rule;
-  border-radius: 8px;
+  border-radius: $radius-md;
 
   svg {
     display: block;
@@ -1542,7 +1701,7 @@ main.content .glance dl {
     padding: 1rem 1.1rem;
     background: $card;
     border: 1px solid $rule;
-    border-radius: 8px;
+    border-radius: $radius-md;
     color: $ink;
     text-decoration: none;
 
@@ -1571,6 +1730,73 @@ main.content .glance dl {
   font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.3;
+}
+
+// ---------------------------------------------------------------------------
+// Current research ({{< current-research >}}, Research page). The short list
+// on the Home page uses the .story-links cards.
+// ---------------------------------------------------------------------------
+.current-research {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+main.content .current-item {
+  max-width: none;
+  padding: 1.4rem 0 1.25rem;
+  border-top: 1px solid $rule;
+
+  .current-item__question {
+    margin: 0.35rem 0 0.7rem;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+}
+
+.current-item__kicker {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $accent;
+}
+
+.current-item__text,
+.current-item__project {
+  max-width: 70ch;
+  color: $ink-2;
+}
+
+.current-item__label {
+  margin: 1rem 0 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $ink-3;
+}
+
+.current-item__project .current-item__label {
+  margin: 0 0.4rem 0 0;
+}
+
+.current-item__more {
+  margin: 0.8rem 0 0;
+  font-weight: 600;
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.current-compact {
+  margin-top: 1rem;
 }
 
 // ---------------------------------------------------------------------------
@@ -1611,9 +1837,71 @@ main.content .news li {
   font-size: 0.97rem;
 }
 
+// Thesis proposals ({{< theses >}}, Teaching page; shown only when open).
+.theses {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+main.content .thesis {
+  max-width: none;
+  padding: 1rem 0;
+  border-top: 1px solid $rule;
+
+  .thesis__title {
+    margin: 0.3rem 0 0.5rem;
+    font-size: 1.1rem;
+  }
+}
+
+.thesis__kicker,
+.thesis__label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.thesis__kicker {
+  margin: 0;
+  color: $accent;
+}
+
+.thesis__label {
+  margin-right: 0.4rem;
+  color: $ink-3;
+}
+
+.thesis__text,
+.thesis__detail {
+  max-width: 70ch;
+  margin: 0.4rem 0 0;
+  color: $ink-2;
+}
+
+// Date and category (data/news.yml): one above the other beside the text,
+// side by side above it on phones.
+.news-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.news-category {
+  font-size: 0.8rem;
+  color: $ink-3;
+}
+
 @include media-breakpoint-down(sm) {
   main.content .news li {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .news-meta {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6rem;
   }
 }
 
@@ -1665,7 +1953,7 @@ h3 > .icon {
   justify-content: center;
   min-width: 2.25rem;
   min-height: 2.25rem;
-  border-radius: 6px;
+  border-radius: $radius-sm;
   color: $ink-2;
 
   &:hover,
@@ -2155,6 +2443,83 @@ main.content .project-cards > .project-card {
   }
 }
 
+// Publications: co-author network. Circles as in the legend: filled, ten or
+// more joint publications; ring, three to nine; small grey, one or two (a
+// ring in the page colour keeps touching circles apart). Lines in grey,
+// wider and darker with more joint publications. Names with a halo in the
+// page colour, readable over the lines. Under the pointer, a circle, the
+// people linked to it and their lines stay and the rest fades
+// (assets/js/coauthor-network.js).
+.coauthors {
+  .cn-dot {
+    stroke: $paper;
+    stroke-width: 2;
+  }
+
+  .cn-dot--core {
+    fill: $chart-accent;
+  }
+
+  .cn-dot--reg {
+    fill: $paper;
+    stroke: $chart-accent;
+  }
+
+  .cn-dot--occ {
+    fill: $chart-muted;
+    stroke-width: 1;
+  }
+
+  .cn-link {
+    stroke: $chart-muted;
+    stroke-linecap: round;
+  }
+
+  .cn-hit {
+    fill: transparent;
+  }
+
+  .cn-node:hover .cn-dot {
+    stroke: $ink;
+  }
+
+  .cn-label {
+    fill: $ink;
+    font-family: $font-sans;
+    font-size: 12px;
+    paint-order: stroke;
+    stroke: $paper;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .cn-label--core {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .is-focus {
+    .cn-node,
+    .cn-label {
+      opacity: 0.25;
+    }
+
+    .cn-link {
+      opacity: 0.15;
+    }
+
+    .is-on {
+      opacity: 1;
+    }
+
+    .cn-link.is-on {
+      stroke: $ink-2;
+      stroke-opacity: 0.9;
+    }
+  }
+}
+
 // About: places of the visiting positions (ochre diamonds) and of the
 // conference presentations (blue circles); the shapes keep the two kinds
 // apart without colour. Strokes keep their width when the maps are scaled.
@@ -2303,7 +2668,7 @@ main.content .project-cards > .project-card {
     max-width: min(20rem, calc(100vw - 12px));
     padding: 0.65rem 0.8rem 0.7rem;
     border: 1px solid $rule-strong;
-    border-radius: 8px;
+    border-radius: $radius-md;
     background: $card;
     box-shadow: 0 8px 24px rgba(0, 0, 0, if($is-dark, 0.5, 0.14));
     color: $ink-2;
@@ -2476,7 +2841,7 @@ main.content .project-cards > .project-card {
   display: inline-flex;
   padding: 0.6rem 0.9rem;
   border: 1px solid $rule;
-  border-radius: 8px;
+  border-radius: $radius-md;
   background: #FFFFFF;
 
   img {

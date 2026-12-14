@@ -1,0 +1,12 @@
+---
+title: Co-author network
+publications:
+  file: data/coauthors.bib
+  highlight: Frigau
+  aliases:
+    "E. Cinque": "E. F. Cinque"
+---
+
+::: {#network}
+{{< coauthor-network >}}
+:::

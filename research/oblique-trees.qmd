@@ -1,9 +1,9 @@
 ---
 pagetitle: Decision trees and classification
 description: >-
-  How a line of research on classification and decision trees developed: the
-  reliability of classifiers, classifiers on real problems, and oblique
-  regression trees such as TORS. A research story by Luca Frigau.
+  A research story by Luca Frigau on decision trees: reliability of
+  classifiers, classifiers on real problems, oblique regression trees such as
+  TORS.
 title-block-style: none
 ---
 

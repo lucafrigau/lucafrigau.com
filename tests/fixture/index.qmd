@@ -11,6 +11,38 @@ research:
       publications: [delta2020, alpha2025]
     - id: applications
       label: Applications
+current:
+  - id: sample-line
+    area: clustering
+    question: A sample *question*?
+    text: Sample text of the line.
+    project: A sample project.
+    since: 2024
+    status: active
+    story: story.qmd#first
+    publications: [alpha2025]
+  - id: paused-line
+    area: applications
+    question: A paused question?
+    status: paused
+news:
+  - date: 2025-03
+    category: talk
+    text: A sample talk.
+  - date: 2024-11
+    text: A sample item without a category.
+theses:
+  - id: open-one
+    title: An open proposal
+    level: master
+    area: clustering
+    description: What the thesis should achieve.
+    methods: Cluster analysis, in R.
+    status: open
+  - id: taken
+    title: An assigned proposal
+    level: bachelor
+    status: assigned
 applications:
   fields:
     - id: tourism
@@ -55,4 +87,24 @@ applications:
 
 ::: {#bars}
 {{< result-bars labels="Ours|Other|Third" values="10|4|0" highlight="Ours" caption="Counted from <Table 1> & co." >}}
+:::
+
+::: {#current}
+{{< current-research >}}
+:::
+
+::: {#current-compact}
+{{< current-research style="compact" >}}
+:::
+
+::: {#search}
+{{< pub-search >}}
+:::
+
+::: {#news-list}
+{{< news >}}
+:::
+
+::: {#thesis-list}
+{{< theses >}}
 :::

@@ -1,10 +1,8 @@
 ---
 pagetitle: Text mining and topic modeling
 description: >-
-  How a line of research on text mining developed in parallel threads:
-  scheduling conferences with topic models, opinions and emotions in reviews,
-  quality indexes from comments, and reviews in small areas. A research story
-  by Luca Frigau.
+  A research story by Luca Frigau on text mining: topic models for scheduling
+  conferences, opinions and emotions in reviews, quality indexes.
 title-block-style: none
 ---
 

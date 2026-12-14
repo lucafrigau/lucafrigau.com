@@ -1,9 +1,8 @@
 ---
 pagetitle: Heaped counts and GAITD regression
 description: >-
-  Self-reported counts pile up on round numbers. In a 2025 study of smoking,
-  we modeled these spikes with GAITD regression and proposed doubly
-  constrained reduced-rank VGLMs. A research story by Luca Frigau.
+  Self-reported counts pile up on round numbers: a 2025 study of smoking
+  models these spikes with GAITD regression. A research story by Luca Frigau.
 title-block-style: none
 ---
 

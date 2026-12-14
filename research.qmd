@@ -2,9 +2,8 @@
 title: Research
 subtitle: Statistical learning methods, and the applied problems that motivate them.
 description: >-
-  Research of Luca Frigau: clustering, decision trees and classification, text
-  mining and topic modeling, heaped counts and GAITD regression, statistical
-  image analysis and applied statistics.
+  Research of Luca Frigau: clustering, decision trees, text mining, heaped
+  counts and GAITD regression, image analysis and applied statistics.
 toc: true
 ---
 
@@ -17,6 +16,16 @@ topic models and GAITD regression, that we applied to new problems. Other
 topics and funded projects follow. The
 [Publications](publications.qmd) page shows how these lines developed over time,
 with the complete list of works.
+
+## Current research {#current}
+
+The questions I am working on now. Each continues a line of work told in one
+of the research stories below.
+
+{{< current-research >}}
+
+If you work on related questions and would like to collaborate,
+[write to me](contact.qmd#collaboration).
 
 ## From methods to real-world problems {#applications}
 

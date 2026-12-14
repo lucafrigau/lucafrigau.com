@@ -1,0 +1,71 @@
+# Current research: the questions I am working on now.
+#
+# Shown in the "Current research" section of the Research page and, as a
+# short list of questions, on the Home page ({{< current-research >}}).
+#
+# Only public information goes here: funded projects, and abstracts or papers
+# already listed in data/publications.bib. This repository is public, so do
+# not write details of unpublished methods or results, not even in a line
+# that is not shown.
+#
+# Fields:
+#   id            identifier (lowercase letters, digits, hyphens); the anchor
+#                 of the line is #current-<id>
+#   area          id of the research area in data/research.yml (its title is
+#                 shown above the question)
+#   question      the question, shown as the heading
+#   text          two or three sentences (Markdown allowed)
+#   status        active | paused | completed: only active lines are shown
+#   since         year in which the line started (optional)
+#   project       funded project behind the line (optional, Markdown allowed)
+#   story         research story, and section, that tells the earlier work,
+#                 from the project folder (e.g. research/clustering.qmd#validation)
+#   publications  BibTeX keys of the most recent public contributions
+
+current:
+  - id: validation
+    area: clustering
+    question: How can we assess the reliability of a clustering solution?
+    text: >
+      Different algorithms, or the same algorithm with different settings,
+      return different partitions of the same data, and it is not obvious
+      which one to rely on. We are developing ways to assess the reliability
+      of a clustering solution: to validate partitions and to choose between
+      clustering methods, combining internal and relative validation criteria
+      with machine learning algorithms that rank candidate partitions, also
+      for high-dimensional data.
+    status: active
+    since: 2023
+    story: research/clustering.qmd#validation
+    publications: [frigau2026selecting, frigau2025local, frigau2023method]
+
+  - id: non-euclidean
+    area: clustering
+    question: How can we discover meaningful groups beyond Euclidean distance?
+    text: >
+      A research project studies clustering in non-Euclidean spaces, from its
+      theoretical foundations to alternative approaches. A related invited
+      talk at CFE-CMStatistics 2026 presented scalable clustering with a
+      co-occurrence overlap space and calibrated abstention.
+    status: active
+    since: 2025
+    project: >
+      *Clustering in non-Euclidean spaces: theoretical foundations and
+      alternative approaches*, Fondazione di Sardegna, call for basic research
+      projects 2025 (principal investigator).
+    story: research/clustering.qmd#now
+    publications: [frigau2026scalable]
+
+  - id: oblique-ensembles
+    area: trees
+    question: Can oblique tree ensembles combine predictive accuracy and interpretability?
+    text: >
+      Oblique trees split the data with hyperplanes instead of one variable at
+      a time. After TORS and WOLTReg, the work continues with feature-selective
+      oblique trees, a new approach to oblique decision trees for regression
+      and an interpretable ensemble of oblique trees based on weighted support
+      vector machines.
+    status: active
+    since: 2025
+    story: research/oblique-trees.qmd#oblique
+    publications: [carta2026interpretable, carta2026novel, carta2025feature]

@@ -9,6 +9,8 @@ loaded with all <details> open and the mobile menu expanded, in these modes:
 
     desktop        1280 px wide, light and dark theme
     mobile         320 px wide, light and dark theme
+    tablet         768 px wide, light theme: the narrowest layout with the
+                   margin column of Quarto's grid (tablets held upright)
     zoom-200       640 px wide: the layout of 1280 px at 200 % browser zoom
     text-200       1280 px wide with the text size doubled
 
@@ -16,7 +18,7 @@ and checked for: contrast of text (also in SVG charts) and of links within
 text; accessible names (from Chrome's accessibility tree); one h1 and no
 skipped heading levels; duplicate ids; images without alt; language of the
 page; horizontal scrolling of the page (reflow) and clipped text; size of
-small targets (2.5.8). On desktop the page is also crossed with the Tab key:
+small targets (2.5.8); blocks of content drawn on top of each other. On desktop the page is also crossed with the Tab key:
 every focused element must show a visible change and must not be hidden
 under other content. The theme switch is checked once, with the mouse and
 with the keyboard.
@@ -57,6 +59,7 @@ MODES = [
     ("desktop", 1280, 800, 1, False, "dark"),
     ("mobile", 320, 640, 2, True, "light"),
     ("mobile", 320, 640, 2, True, "dark"),
+    ("tablet", 768, 1024, 1, False, "light"),
     ("zoom-200", 640, 800, 2, False, "light"),
     ("text-200", 1280, 800, 1, False, "light"),
 ]
@@ -239,6 +242,30 @@ CHECKS_JS = r"""
         && Math.hypot(cx - (o.r.left + o.r.width / 2), cy - (o.r.top + o.r.height / 2)) < 24)));
     if (clash) add("target-size", t.e, Math.round(t.r.width) + "x" + Math.round(t.r.height) + ", near " + describe(clash.e));
   });
+
+  // Overlapping content: blocks of text, images, charts and forms drawn on
+  // top of each other (not nested), e.g. a box placed over the text that
+  // follows it. Decorative elements (aria-hidden) are left out: the curves
+  // of the applications diagram overlap by design. At most five per page.
+  const blocks = [...document.querySelectorAll("main p, main li, main h1, main h2, main h3, main h4, main h5, "
+      + "main h6, main dt, main dd, main figcaption, main pre, main table, main img, main svg, main form, main nav, "
+      + "main .glance, main .chart, #title-block-header p, #title-block-header h1")]
+    .filter(e => shown(e) && !e.closest("[aria-hidden=true], .visually-hidden")
+      && (!e.closest("svg") || e.tagName.toLowerCase() === "svg"))
+    .map(e => ({ e, r: e.getBoundingClientRect() }));
+  let overlaps = 0;
+  for (let i = 0; i < blocks.length && overlaps < 5; i++) {
+    for (let j = i + 1; j < blocks.length && overlaps < 5; j++) {
+      const a = blocks[i], b = blocks[j];
+      if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w > 3 && h > 3) {
+        add("overlap", a.e, "drawn over " + describe(b.e) + " (" + Math.round(w) + "x" + Math.round(h) + " px)");
+        overlaps += 1;
+      }
+    }
+  }
   return out;
 })()
 """

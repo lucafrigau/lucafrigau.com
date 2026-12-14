@@ -1,0 +1,22 @@
+---
+title: Profile
+lang: en
+# Sample data. 0000-0002-1825-0097 is the example iD of the ORCID documentation.
+person:
+  name: Sample Person
+  url: https://example.org/
+  job-title: Researcher
+  institution: Sample University
+  links:
+    - label: ORCID
+      url: https://orcid.org/0000-0002-1825-0097
+    - label: Email
+      url: mailto:someone@example.org
+    - label: CV
+      url: https://example.org/cv.pdf
+      sameas: false
+    - label: GitHub
+      url: https://github.com/example
+---
+
+{{< jsonld >}}

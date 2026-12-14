@@ -42,7 +42,9 @@ website:
   favicon: assets/img/favicon.svg
   image: assets/img/social-card.png
   image-alt: "Luca Frigau, Associate Professor of Statistics, University of Cagliari"
-  open-graph: true
+  open-graph:
+    site-name: Luca Frigau
+    locale: en_US
   twitter-card: true
   search: false
   bread-crumbs: false
@@ -79,6 +81,8 @@ lang: en
 
 metadata-files:
   - data/research.yml
+  - data/current.yml
+  - data/theses.yml
   - data/applications.yml
   - data/software.yml
   - data/news.yml
@@ -86,6 +90,11 @@ metadata-files:
 publications:
   file: data/publications.bib
   highlight: Frigau
+  # Co-authors whose name is written in two ways in the file: in the
+  # co-author network (Publications) the name on the left counts as the one
+  # on the right. The publication lists keep the names as written.
+  aliases:
+    "S. Vullo": "S. S. Vullo"
 
 person:
   name: Luca Frigau
@@ -135,6 +144,13 @@ person:
       text: Courses, office hours, notices
       url: https://web.unica.it/unica/page/en/luca_frigau
       icon: university
+    # The CV is a document, not a profile: sameas: false keeps it out of the
+    # "sameAs" profiles of the structured data.
+    - label: CV
+      text: Full curriculum vitae, on the University of Cagliari website
+      url: https://web.unica.it/unica/en/ateneo_s07_ss01_sss01.page?contentId=SHD31058
+      icon: docs
+      sameas: false
 
 format:
   html:

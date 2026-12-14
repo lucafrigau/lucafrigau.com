@@ -12,3 +12,9 @@ publications:
 ::: {#compact}
 {{< publications type="article" style="compact" >}}
 :::
+
+<!-- Every entry of data/dois.bib is single-authored: the co-author network draws nothing. -->
+
+::: {#no-coauthors}
+{{< coauthor-network >}}
+:::

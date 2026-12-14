@@ -104,13 +104,23 @@ return function(util)
     return table.concat(words, " ")
   end
 
-  local function person(a, highlight)
+  -- An author as the site writes it ("L. Frigau", with a no-break space),
+  -- the family name, and whether it is the site's author (publications.highlight).
+  local function author(a, highlight)
     local family = util.str(a.family) or util.str(a.literal) or ""
     local particle = util.str(a["non-dropping-particle"])
     if particle then family = particle .. " " .. family end
     local given = util.str(a.given)
-    local name = util.escape(given and (initials(given) .. "\u{00A0}" .. family) or family)
-    if highlight and family:lower() == highlight:lower() then
+    return {
+      name = given and (initials(given) .. "\u{00A0}" .. family) or family,
+      family = family,
+      me = highlight ~= nil and family:lower() == highlight:lower(),
+    }
+  end
+
+  local function person(p)
+    local name = util.escape(p.name)
+    if p.me then
       return '<strong class="pub-me">' .. name .. "</strong>"
     end
     return name
@@ -180,11 +190,15 @@ return function(util)
     e.code = raw_field(raw, "code")
     e.data = raw_field(raw, "data")
     e.cite = citation(raw)
-    local names = {}
+    -- The authors as HTML for the lists, and as data for the co-author network.
+    local names, people = {}, {}
     for _, a in ipairs(util.list(ref.author)) do
-      table.insert(names, person(a, highlight))
+      local p = author(a, highlight)
+      table.insert(people, p)
+      table.insert(names, person(p))
     end
     e.authors = table.concat(names, ", ")
+    e.people = people
     return e
   end
 
@@ -294,10 +308,26 @@ return function(util)
     return e.title
   end
 
+  -- The research line of an entry: the first id of opts.areas among its
+  -- keywords.
+  local function line_of(e, areas)
+    for _, id in ipairs(areas or {}) do
+      if e.keywords[id] then return id end
+    end
+    return nil
+  end
+
   local function item(e, opts)
     local attrs = ' class="pub' .. (opts.style == "compact" and " pub--compact" or "") .. '"'
     if opts.anchors and e.id then attrs = attrs .. ' id="pub-' .. util.escape(e.id) .. '"' end
     if e.lang then attrs = attrs .. ' lang="' .. e.lang .. '"' end
+    -- Type, year and research line, read by the search of the Publications
+    -- page (assets/js/pub-search.js).
+    local line = opts.areas and line_of(e, opts.areas)
+    if opts.areas then
+      attrs = attrs .. ' data-kind="' .. util.escape(e.kind) .. '" data-year="' .. e.year .. '"'
+        .. (line and (' data-line="' .. util.escape(line) .. '"') or "")
+    end
     local h = { "<li" .. attrs .. ">", '<p class="pub-title">' .. title(e) .. "</p>" }
     if opts.style == "compact" then
       local cite = e.container and ("<cite>" .. util.escape(e.container) .. "</cite> · ") or ""
@@ -308,6 +338,11 @@ return function(util)
       table.insert(h, '<p class="pub-source">' .. source(e, opts.with_year) .. "</p>")
       if e.summary then table.insert(h, '<p class="pub-note">' .. e.summary .. "</p>") end
       local extra = {}
+      local story = line and opts.lines and opts.lines[line]
+      if story then
+        table.insert(extra, '<a class="pub-line" href="' .. util.escape(story.href) .. '">'
+          .. '<span class="visually-hidden">Research story: </span>' .. util.escape(story.label) .. "</a>")
+      end
       if e.doi then
         table.insert(extra, '<a class="pub-doi" href="' .. util.escape(M.doi_url(e.doi)) .. '">'
           .. util.icon("link") .. "<span>doi:" .. util.escape(e.doi) .. "</span></a>")
@@ -340,7 +375,10 @@ return function(util)
   end
 
   -- opts: style ("full" | "compact"), group ("year" | "none"), anchors,
-  --       with_year, collapse (wrap in a <details> element), prefix (for ids)
+  --       with_year, collapse (wrap in a <details> element), prefix (for ids),
+  --       areas (ids of the research areas: entries get data-kind, data-year
+  --       and data-line), lines (area id -> { label, href } of its story:
+  --       full entries link to it)
   function M.render(entries, opts)
     if #entries == 0 then return "" end
     local html

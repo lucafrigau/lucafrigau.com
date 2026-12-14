@@ -2,10 +2,8 @@
 title: Publications
 subtitle: Journal articles, book chapters and conference contributions, newest first.
 description: >-
-  Publications of Luca Frigau: journal articles, book chapters and conference
-  proceedings in statistical learning, clustering, text mining and applied
-  statistics, with a timeline by research line and a map of where citations
-  come from.
+  Publications of Luca Frigau in statistical learning, clustering, text mining
+  and applied statistics: articles, chapters and proceedings, with search.
 toc: true
 ---
 
@@ -18,6 +16,10 @@ latest additions are on
 [Scopus](https://www.scopus.com/authid/detail.uri?authorId=55771121300) and
 [ORCID](https://orcid.org/0000-0002-6316-4040). The full list is also available
 as a [BibTeX file](data/publications.bib).
+:::
+
+::: {.more-link .pub-jump}
+[Find a publication by title, author, venue, research line, type or year ↓](#search)
 :::
 
 ## Publications by research line {#lines}
@@ -43,6 +45,19 @@ see its title.
 ## Where citations come from {#citations}
 
 {{< include _citation-map.md >}}
+
+## Co-authors {#coauthors}
+
+Each circle is a person I have written at least one publication with, and a
+line joins two people who are co-authors of the same publication: larger
+circles and thicker lines mean more joint publications. Hover over a circle to
+see the name and the people linked to it.
+
+{{< coauthor-network >}}
+
+## Find a publication {#search}
+
+{{< pub-search >}}
 
 ## Journal articles {#articles}
 

@@ -4,13 +4,17 @@ and in _quarto.yml; these functions only turn it into HTML.
 
   {{< publications >}}     publication lists from data/publications.bib
   {{< pubcount >}}         number of publications of a given type
+  {{< pub-search >}}       search and filters for the lists of publications
   {{< research-areas >}}   research stories and areas from data/research.yml
+  {{< current-research >}} current research from data/current.yml
   {{< story-nav >}}        links to the other research stories
   {{< story-figure >}}     illustration made of one or more SVG panels
   {{< pub-timeline >}}     timeline of the publications by research line
+  {{< coauthor-network >}} the co-authors, linked by their joint publications
   {{< applications >}}     research lines and their fields of application
   {{< result-bars >}}      a result of an article as bars
   {{< news >}}             dated news items from data/news.yml
+  {{< theses >}}           open thesis proposals from data/theses.yml
   {{< projects >}}         software and app cards from data/software.yml
   {{< profile-links >}}    links to academic profiles (person.links)
   {{< jsonld >}}           schema.org data about the site owner (Home page)
@@ -21,6 +25,7 @@ Options are documented in README.md ("Page components").
 local util = dofile(quarto.utils.resolve_path("lib/util.lua"))
 local bib = dofile(quarto.utils.resolve_path("lib/bib.lua"))(util)
 local charts = dofile(quarto.utils.resolve_path("lib/charts.lua"))(util)
+local coauthors = dofile(quarto.utils.resolve_path("lib/coauthors.lua"))(util)
 
 local function arg(kwargs, name)
   return util.str(kwargs[name])
@@ -118,6 +123,22 @@ local function area_keys(meta, id)
   return {}
 end
 
+-- Ids of all research areas, and the story of each line that has one.
+local function area_ids(meta)
+  local ids = {}
+  for _, a in ipairs(research_areas_list(meta)) do table.insert(ids, util.str(a.id)) end
+  return ids
+end
+
+local function line_stories(meta)
+  local out = {}
+  for _, a in ipairs(research_areas_list(meta)) do
+    local id, story = util.str(a.id), util.str(a.story)
+    if id and story then out[id] = { label = util.str(a.label) or util.str(a.title), href = page_href(story) } end
+  end
+  return out
+end
+
 local function publications(_, kwargs, meta)
   local entries = bib.load(meta)
   local keys = util.split(arg(kwargs, "keys"))
@@ -142,8 +163,70 @@ local function publications(_, kwargs, meta)
     collapse = util.bool(arg(kwargs, "collapse"), false),
     summary = arg(kwargs, "summary"),
     prefix = arg(kwargs, "type") or "pubs",
+    -- Full lists that are not limited to one line show the line of each
+    -- entry, with a link to its story, and can be searched.
+    areas = (style == "full" and not arg(kwargs, "line")) and area_ids(meta) or nil,
+    lines = (style == "full" and not arg(kwargs, "line")) and line_stories(meta) or nil,
   })
   return pandoc.RawBlock("html", html)
+end
+
+-- {{< pub-search >}}: search and filters for the lists of publications in
+-- the sections given by `sections` (ids, default "articles,chapters,
+-- proceedings"). The form is hidden until assets/js/pub-search.js runs:
+-- without JavaScript the complete list is shown, with a short note.
+local TYPE_LABELS = {
+  { "article", "Journal articles" },
+  { "chapter", "Book chapters" },
+  { "proceedings", "Conference contributions" },
+}
+
+local function pub_search(_, kwargs, meta)
+  local entries = bib.load(meta)
+  local years, seen = {}, {}
+  for _, e in ipairs(entries) do
+    if e.year > 0 and not seen[e.year] then seen[e.year] = true table.insert(years, e.year) end
+  end
+  table.sort(years)
+  local function year_options()
+    local o = {}
+    for _, y in ipairs(years) do table.insert(o, '<option value="' .. y .. '">' .. y .. "</option>") end
+    return table.concat(o)
+  end
+  local lines = { '<option value="">All lines</option>' }
+  for _, a in ipairs(research_areas_list(meta)) do
+    table.insert(lines, '<option value="' .. util.escape(util.str(a.id) or "") .. '">'
+      .. util.escape(util.str(a.label) or util.str(a.title) or "") .. "</option>")
+  end
+  local types = { '<option value="">All types</option>' }
+  for _, t in ipairs(TYPE_LABELS) do
+    table.insert(types, '<option value="' .. t[1] .. '">' .. t[2] .. "</option>")
+  end
+  local sections = arg(kwargs, "sections") or "articles,chapters,proceedings"
+  local h = {
+    '<p class="pub-search__fallback">The complete list follows, by type and year.</p>',
+    '<form class="pub-search" role="search" aria-label="Publications" hidden data-sections="'
+      .. util.escape(sections) .. '">',
+    '<div class="pub-search__grid">',
+    '<div class="pub-search__field pub-search__field--query"><label for="pub-q">Title, author or venue</label>'
+      .. '<input type="search" id="pub-q" name="q" autocomplete="off" spellcheck="false"></div>',
+    '<div class="pub-search__field pub-search__field--wide"><label for="pub-line">Research line</label>'
+      .. '<select id="pub-line" name="line">' .. table.concat(lines) .. "</select></div>",
+    '<div class="pub-search__field pub-search__field--wide"><label for="pub-type">Type</label>'
+      .. '<select id="pub-type" name="type">' .. table.concat(types) .. "</select></div>",
+    '<div class="pub-search__field"><label for="pub-from">From</label>'
+      .. '<select id="pub-from" name="from"><option value="">Any year</option>' .. year_options() .. "</select></div>",
+    '<div class="pub-search__field"><label for="pub-to">To</label>'
+      .. '<select id="pub-to" name="to"><option value="">Any year</option>' .. year_options() .. "</select></div>",
+    "</div>",
+    '<div class="pub-search__bar">',
+    '<p class="pub-search__status" role="status" aria-live="polite"></p>',
+    '<button type="button" class="pub-search__reset">Clear filters</button>',
+    "</div>",
+    "</form>",
+    '<script src="' .. util.escape(page_href("assets/js/pub-search.js")) .. '" defer></script>',
+  }
+  return pandoc.RawBlock("html", table.concat(h, "\n"))
 end
 
 -- {{< cite key >}}: a short reference in the text, "Journal, Year", linking
@@ -256,6 +339,85 @@ local function story_nav(_, _, meta)
   return pandoc.RawBlock("html", table.concat(h, "\n"))
 end
 
+---------------------------------------------------------------------------
+-- Current research (data/current.yml)
+---------------------------------------------------------------------------
+
+local function area_by_id(meta, id)
+  for _, a in ipairs(research_areas_list(meta)) do
+    if util.str(a.id) == id then return a end
+  end
+  quarto.log.warning("current-research: no research area '" .. tostring(id) .. "'")
+  return {}
+end
+
+-- Only the lines with status "active" are shown.
+local function current_lines(meta)
+  local out = {}
+  for _, c in ipairs(util.list(meta.current)) do
+    if util.str(c.status) == "active" then table.insert(out, c) end
+  end
+  return out
+end
+
+-- Link to a page of the site given from the project folder, with an
+-- optional "#section".
+local function section_href(path)
+  local file, anchor = path:match("^([^#]+)(#.*)$")
+  return page_href(file or path) .. (anchor or "")
+end
+
+-- style="full" (Research page): one entry per line, with the question as a
+-- heading, the text, the funded project, the latest contributions and a link
+-- to the story. style="compact" (Home page): the questions only, linking to
+-- the entries of the Research page.
+local function current_research(_, kwargs, meta)
+  local lines = current_lines(meta)
+  if #lines == 0 then return pandoc.Null() end
+  local level = tonumber(arg(kwargs, "heading-level") or "") or 3
+  if arg(kwargs, "style") == "compact" then
+    local research = page_href("research.qmd")
+    -- Same cards as the links to the other stories ({{< story-nav >}}).
+    local h = { '<ul class="story-links current-compact">' }
+    for _, c in ipairs(lines) do
+      local a = area_by_id(meta, util.str(c.area))
+      table.insert(h, '<li><a href="' .. util.escape(research .. "#current-" .. (util.str(c.id) or "")) .. '">'
+        .. '<span class="story-links__kicker">' .. util.html(a.title or a.label) .. "</span>"
+        .. '<span class="story-links__title">' .. util.html(c.question) .. "</span></a></li>")
+    end
+    table.insert(h, "</ul>")
+    return pandoc.RawBlock("html", table.concat(h, "\n"))
+  end
+  local entries = bib.load(meta)
+  local h = { '<ul class="current-research">' }
+  for _, c in ipairs(lines) do
+    local a = area_by_id(meta, util.str(c.area))
+    local kicker = util.html(a.title or a.label)
+    if util.str(c.since) then kicker = kicker .. " · since " .. util.escape(util.str(c.since)) end
+    table.insert(h, '<li class="current-item" id="current-' .. util.escape(util.str(c.id) or "") .. '">')
+    table.insert(h, '<p class="current-item__kicker">' .. kicker .. "</p>")
+    table.insert(h, "<h" .. level .. ' class="current-item__question">' .. util.html(c.question) .. "</h" .. level .. ">")
+    if c.text then table.insert(h, '<p class="current-item__text">' .. util.html(c.text) .. "</p>") end
+    if c.project then
+      table.insert(h, '<p class="current-item__project"><span class="current-item__label">Funded project</span> '
+        .. util.html(c.project) .. "</p>")
+    end
+    local keys = {}
+    for _, k in ipairs(util.list(c.publications)) do table.insert(keys, util.str(k)) end
+    if #keys > 0 then
+      table.insert(h, '<p class="current-item__label">Latest contributions</p>')
+      table.insert(h, bib.render(bib.select(entries, { keys = keys }), { style = "compact", group = "none" }))
+    end
+    if util.str(c.story) and util.str(a.label) then
+      table.insert(h, '<p class="current-item__more"><a href="' .. util.escape(section_href(util.str(c.story)))
+        .. '">Read the story on ' .. util.escape(util.str(a.label):lower()) .. " →</a></p>")
+    end
+    table.insert(h, "</li>")
+  end
+  table.insert(h, "</ul>")
+  return pandoc.RawBlock("html", table.concat(h, "\n"))
+end
+
 -- files="a.svg,b.svg" labels="First|Second" caption="Plain text."
 local function story_figure(_, kwargs)
   local files = util.split(arg(kwargs, "files"))
@@ -289,6 +451,28 @@ local function pub_timeline(_, _, meta)
   local areas = chart_areas(meta)
   if #areas == 0 then return pandoc.Null() end
   return pandoc.RawBlock("html", charts.timeline(bib.load(meta), areas))
+end
+
+-- The people who wrote publications with the site's author, linked when they
+-- are co-authors of the same publication (lib/coauthors.lua).
+-- publications.aliases in _quarto.yml joins two ways of writing the name of
+-- the same person.
+local function coauthor_network(_, _, meta)
+  local aliases = {}
+  local cfg = meta.publications or {}
+  for from, to in pairs(cfg.aliases or {}) do
+    from, to = util.str(from), util.str(to)
+    if from and to then
+      aliases[(from:gsub("\u{00A0}", " "))] = (to:gsub("\u{00A0}", " "))
+    end
+  end
+  local html, missing = coauthors.network(bib.load(meta), { aliases = aliases })
+  if html == "" then return pandoc.Null() end
+  for _, name in ipairs(missing) do
+    quarto.log.warning("coauthor-network: no room in the drawing for the name of " .. name)
+  end
+  return pandoc.RawBlock("html", html .. '<script src="'
+    .. util.escape(page_href("assets/js/coauthor-network.js")) .. '" defer></script>')
 end
 
 -- Publications by research line and type.
@@ -345,6 +529,12 @@ end
 
 local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
 
+-- Categories of the news items (optional field `category`).
+local NEWS_CATEGORIES = {
+  publication = "Publication", talk = "Talk", session = "Session", software = "Software",
+  appointment = "Appointment", teaching = "Teaching", project = "Project",
+}
+
 local function news(_, kwargs, meta)
   local limit = tonumber(arg(kwargs, "limit") or "")
   local items = {}
@@ -355,9 +545,15 @@ local function news(_, kwargs, meta)
     local label = (m and MONTHS[tonumber(m)] and (MONTHS[tonumber(m)] .. " " .. y)) or date
     local text = n.text
     if pandoc.utils.type(text) == "Blocks" then text = pandoc.utils.blocks_to_inlines(text) end
+    local category = NEWS_CATEGORIES[util.str(n.category) or ""]
+    if util.str(n.category) and not category then
+      quarto.log.warning("news: unknown category '" .. util.str(n.category) .. "'")
+    end
     local inlines = pandoc.Inlines({
-      pandoc.RawInline("html", '<time class="news-date" datetime="' .. util.escape(date) .. '">'
-        .. util.escape(label) .. '</time><span class="news-text">'),
+      pandoc.RawInline("html", '<span class="news-meta"><time class="news-date" datetime="' .. util.escape(date) .. '">'
+        .. util.escape(label) .. "</time>"
+        .. (category and ('<span class="news-category">' .. category .. "</span>") or "")
+        .. '</span><span class="news-text">'),
     })
     inlines:extend(text or pandoc.Inlines({}))
     inlines:insert(pandoc.RawInline("html", "</span>"))
@@ -367,14 +563,60 @@ local function news(_, kwargs, meta)
 end
 
 ---------------------------------------------------------------------------
+-- Thesis proposals (data/theses.yml)
+---------------------------------------------------------------------------
+
+local LEVELS = { bachelor = "Bachelor's thesis", master = "Master's thesis", phd = "Doctoral research" }
+
+-- Only the proposals with status "open"; nothing at all when there is none,
+-- so that the page never shows an empty section.
+local function theses(_, kwargs, meta)
+  local open = {}
+  for _, t in ipairs(util.list(meta.theses)) do
+    if util.str(t.status) == "open" then table.insert(open, t) end
+  end
+  if #open == 0 then return pandoc.Null() end
+  local level = tonumber(arg(kwargs, "heading-level") or "") or 3
+  local h = {
+    "<h" .. level .. ' id="theses">Thesis proposals</h' .. level .. ">",
+    "<p>Proposals open at the moment. To discuss one, write to me by email.</p>",
+    '<ul class="theses">',
+  }
+  for _, t in ipairs(open) do
+    local kicker = { LEVELS[util.str(t.level) or ""] or "Thesis" }
+    if util.str(t.area) then
+      for _, a in ipairs(research_areas_list(meta)) do
+        if util.str(a.id) == util.str(t.area) then table.insert(kicker, util.html(a.title or a.label)) end
+      end
+    end
+    table.insert(h, '<li class="thesis" id="thesis-' .. util.escape(util.str(t.id) or "") .. '">')
+    table.insert(h, '<p class="thesis__kicker">' .. table.concat(kicker, " · ") .. "</p>")
+    table.insert(h, "<h" .. (level + 1) .. ' class="thesis__title">' .. util.html(t.title) .. "</h" .. (level + 1) .. ">")
+    if t.description then table.insert(h, '<p class="thesis__text">' .. util.html(t.description) .. "</p>") end
+    if t.methods then
+      table.insert(h, '<p class="thesis__detail"><span class="thesis__label">Methods</span> ' .. util.html(t.methods) .. "</p>")
+    end
+    if t.prerequisites then
+      table.insert(h, '<p class="thesis__detail"><span class="thesis__label">Prerequisites</span> '
+        .. util.html(t.prerequisites) .. "</p>")
+    end
+    table.insert(h, "</li>")
+  end
+  table.insert(h, "</ul>")
+  return pandoc.RawBlock("html", table.concat(h, "\n"))
+end
+
+---------------------------------------------------------------------------
 -- Software and applications (data/software.yml)
 ---------------------------------------------------------------------------
 
 -- Display order and labels of the kinds of projects.
 local KINDS = {
+  { id = "lab", label = "Interactive demo", heading = "Interactive Statistics Lab" },
   { id = "shiny-app", label = "Shiny app", heading = "Interactive applications" },
   { id = "r-package", label = "R package", heading = "R packages" },
   { id = "research-code", label = "Research code", heading = "Research code" },
+  { id = "teaching", label = "Teaching software", heading = "Software for teaching" },
   { id = "dataset", label = "Data", heading = "Data and replication materials" },
   { id = "tool", label = "Software", heading = "Other software" },
 }
@@ -505,13 +747,19 @@ local function profile_links(_, kwargs, meta)
   return pandoc.RawBlock("html", table.concat(h, "\n"))
 end
 
+-- A WebSite and a ProfilePage whose main entity is the Person. Profile links
+-- go in sameAs, except email and links with `sameas: false` (e.g. the CV);
+-- the ORCID iD is also given as an identifier.
 local function jsonld(_, _, meta)
   local p = meta.person
   if not p then return pandoc.Null() end
-  local same_as, knows, alumni = {}, {}, {}
+  local site = util.str(p.url) or ""
+  local same_as, knows, alumni, ids = {}, {}, {}, {}
   for _, l in ipairs(util.list(p.links)) do
     local url = util.str(l.url)
-    if url and not url:match("^mailto:") then table.insert(same_as, url) end
+    if url and not url:match("^mailto:") and util.bool(l.sameas, true) then table.insert(same_as, url) end
+    local orcid = url and url:match("^https://orcid%.org/(%d%d%d%d%-%d%d%d%d%-%d%d%d%d%-%d%d%d[%dX])$")
+    if orcid then table.insert(ids, { ["@type"] = "PropertyValue", propertyID = "ORCID", value = orcid }) end
   end
   for _, k in ipairs(util.list(p["knows-about"])) do table.insert(knows, util.str(k)) end
   for _, a in ipairs(util.list(p["alumni-of"])) do
@@ -527,22 +775,40 @@ local function jsonld(_, _, meta)
       url = util.str(p["department-url"]),
     },
   }
+  local person = {
+    ["@type"] = "Person",
+    ["@id"] = site .. "#person",
+    name = util.str(p.name),
+    givenName = util.str(p["given-name"]),
+    familyName = util.str(p["family-name"]),
+    jobTitle = util.str(p["job-title"]),
+    email = util.str(p.email) and ("mailto:" .. util.str(p.email)) or nil,
+    url = site,
+    affiliation = org,
+    worksFor = org,
+    alumniOf = alumni,
+    knowsAbout = knows,
+    sameAs = same_as,
+    identifier = #ids > 0 and ids or nil,
+  }
   local data = {
     ["@context"] = "https://schema.org",
-    ["@type"] = "ProfilePage",
-    mainEntity = {
-      ["@type"] = "Person",
-      name = util.str(p.name),
-      givenName = util.str(p["given-name"]),
-      familyName = util.str(p["family-name"]),
-      jobTitle = util.str(p["job-title"]),
-      email = util.str(p.email) and ("mailto:" .. util.str(p.email)) or nil,
-      url = util.str(p.url),
-      affiliation = org,
-      worksFor = org,
-      alumniOf = alumni,
-      knowsAbout = knows,
-      sameAs = same_as,
+    ["@graph"] = {
+      {
+        ["@type"] = "WebSite",
+        ["@id"] = site .. "#website",
+        url = site,
+        name = util.str(p.name),
+        inLanguage = util.str(meta.lang) or "en",
+        publisher = { ["@id"] = site .. "#person" },
+      },
+      {
+        ["@type"] = "ProfilePage",
+        ["@id"] = site .. "#profile",
+        url = site,
+        isPartOf = { ["@id"] = site .. "#website" },
+        mainEntity = person,
+      },
     },
   }
   local json = quarto.json.encode(data):gsub("</", "<\\/")
@@ -570,14 +836,18 @@ return {
   ["publications"] = html_only(publications),
   ["cite"] = cite,
   ["pubcount"] = pubcount,
+  ["pub-search"] = html_only(pub_search),
   ["research-areas"] = html_only(research_areas),
   ["story-nav"] = html_only(story_nav),
+  ["current-research"] = html_only(current_research),
   ["story-figure"] = html_only(story_figure),
   ["pub-timeline"] = html_only(pub_timeline),
+  ["coauthor-network"] = html_only(coauthor_network),
   ["pub-lines"] = html_only(pub_lines),
   ["applications"] = html_only(applications),
   ["result-bars"] = html_only(result_bars),
   ["news"] = html_only(news),
+  ["theses"] = html_only(theses),
   ["projects"] = html_only(projects),
   ["profile-links"] = html_only(profile_links),
   ["jsonld"] = html_only(jsonld),

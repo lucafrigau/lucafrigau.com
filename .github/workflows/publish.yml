@@ -48,6 +48,9 @@ jobs:
       - name: Check internal links
         run: python3 scripts/check_links.py _site
 
+      - name: Check the pages (metadata, headings, placeholders, third parties)
+        run: python3 scripts/check_site.py _site
+
       - name: Upload the site
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5

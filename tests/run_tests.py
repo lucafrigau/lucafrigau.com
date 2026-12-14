@@ -9,11 +9,14 @@ Usage:
    sample data (tests/fixture/data/sample.bib: not real publications). The
    rendered page is checked for order, selections, author highlighting,
    links, summaries, the Cite box, languages, counts and the timeline; the
-   links to other sites; the links to the sections of a research story.
+   co-author network (tests/fixture/coauthors.qmd, sample
+   data/coauthors.bib); the links to other sites; the links to the sections
+   of a research story.
 2. Data checks. The site's own data files are checked for consistency:
    BibTeX keys, types and keywords; the keys and research areas used by the
    pages and by data/research.yml; the files of the research stories and
-   the journal articles cited in them; the map of visiting positions and
+   the journal articles cited in them; the names that the co-author network
+   counts as one person; the map of visiting positions and
    conference presentations (data, panels of the markers, list, spacing of
    the markers, script); news and software entries; the visit statistics
    (GoatCounter's script and the note in the footer).
@@ -41,6 +44,7 @@ FIXTURE = os.path.join(ROOT, "tests", "fixture")
 OUTPUT = os.path.join(FIXTURE, "_output", "index.html")
 DOI_OUTPUT = os.path.join(FIXTURE, "_output", "dois.html")
 LINKS_OUTPUT = os.path.join(FIXTURE, "_output", "links.html")
+COAUTHORS_OUTPUT = os.path.join(FIXTURE, "_output", "coauthors.html")
 NEW_TAB = ("_blank", "noopener noreferrer", " (opens in a new tab)")
 DOI_PATTERN = r"10\.\d{4,9}(\.\d+)*/\S+"
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -61,6 +65,11 @@ def check(name, ok, detail=""):
 
 def expect(name, got, want):
     check(name, got == want, f"expected {want!r}, got {got!r}")
+
+
+def note(text):
+    """Information that is not a failure, e.g. data that could be refreshed."""
+    print("  note  " + text)
 
 
 # --- A minimal HTML tree -------------------------------------------------
@@ -294,6 +303,8 @@ def component_tests(render):
     doi_tests()
     link_tests()
     story_tests()
+    evolution_tests(page)
+    coauthor_tests()
 
 
 def story_tests():
@@ -320,6 +331,112 @@ def story_tests():
     line = tree.by_id["line"]
     expect("line: all the works of the research line, newest first, with anchors",
            [li.attrs.get("id") for li in line.all("li", "pub")], ["pub-alpha2025", "pub-delta2020"])
+
+
+def json_ld(path):
+    """The JSON-LD blocks of a rendered page of the fixture."""
+    with open(os.path.join(FIXTURE, "_output", path), encoding="utf-8") as f:
+        text = f.read()
+    return [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S)]
+
+
+def evolution_tests(page):
+    """Components added in December 2026: research line of each entry, search
+    of the publications, current research, news categories, thesis
+    proposals, structured data."""
+    alpha, beta, gamma = page["pub-alpha2025"], page["pub-beta2024"], page["pub-gamma2024"]
+    expect("full lists: type, year and research line of each entry, for the search",
+           [(li.attrs.get("data-kind"), li.attrs.get("data-year"), li.attrs.get("data-line")) for li in (alpha, gamma)],
+           [("article", "2025", "clustering"), ("article", "2024", None)])
+    line = alpha.first("a", "pub-line")
+    expect("full lists: the research line links to its story, with a hidden explanation",
+           (line.attrs.get("href"), line.text().strip(), line.first("span", "visually-hidden")._raw_text())
+           if line else None, ("story.html", "Clustering", "Research story: "))
+    check("full lists: no line link for entries outside the lines", beta.first("a", "pub-line") is None)
+    check("compact lists: no search attributes",
+          all("data-kind" not in li.attrs for li in page["area"].all("li", "pub")))
+
+    search = page["search"]
+    form = search.first("form", "pub-search")
+    check("search: the form is hidden until its script runs, with a note for browsers without JavaScript",
+          form is not None and "hidden" in form.attrs and form.attrs.get("role") == "search"
+          and search.first("p", "pub-search__fallback") is not None)
+    expect("search: the sections it filters", form.attrs.get("data-sections") if form else None,
+           "articles,chapters,proceedings")
+    options = {s.attrs.get("id"): [(o.attrs.get("value"), o.text()) for o in s.all("option")]
+               for s in search.all("select")}
+    expect("search: research lines in the order of the data", options.get("pub-line"),
+           [("", "All lines"), ("clustering", "Clustering"), ("applications", "Applications")])
+    expect("search: types", [v for v, _ in options.get("pub-type", [])], ["", "article", "chapter", "proceedings"])
+    expect("search: the years of the publications, oldest first", [v for v, _ in options.get("pub-from", [])],
+           ["", "2020", "2022", "2023", "2024", "2025"])
+    labels = {l.attrs.get("for") for l in search.all("label")}
+    fields = [n.attrs.get("id") for n in search.all("input") + search.all("select")]
+    check("search: every field has a label", fields and all(f in labels for f in fields), str(fields))
+    status = search.first("p", "pub-search__status")
+    check("search: the number of results is announced", status is not None and status.attrs.get("role") == "status")
+    script = search.first("script")
+    expect("search: its script, deferred", (script.attrs.get("src"), "defer" in script.attrs) if script else None,
+           ("assets/js/pub-search.js", True))
+
+    current = page["current"]
+    items = current.all("li", "current-item")
+    expect("current research: only the active lines", [li.attrs.get("id") for li in items], ["current-sample-line"])
+    if items:
+        item = items[0]
+        expect("current research: area and start", item.first("p", "current-item__kicker").text(), "Clustering · since 2024")
+        question = item.first("h3", "current-item__question")
+        check("current research: the question is a heading, with its Markdown",
+              question is not None and question.text() == "A sample question?" and question.first("em") is not None)
+        expect("current research: funded project", item.first("p", "current-item__project").text(),
+               "Funded project A sample project.")
+        expect("current research: latest contributions, compact", titles(item),
+               ["Heaping Effects in GAITD Models of Airbnb Data"])
+        more = item.first("p", "current-item__more").first("a")
+        expect("current research: link to the section of the story", (more.attrs.get("href"), more.text()),
+               ("story.html#first", "Read the story on clustering →"))
+    compact = page["current-compact"]
+    expect("current research, compact: the questions, linking to the Research page",
+           [(a.attrs.get("href"), a.first("span", "story-links__kicker").text(), a.first("span", "story-links__title").text())
+            for a in compact.all("a")], [("research.html#current-sample-line", "Clustering", "A sample question?")])
+
+    news = page["news-list"].all("li")
+    expect("news: date, and the category when given",
+           [(li.first("time").attrs.get("datetime"), li.first("time").text(),
+             (li.first("span", "news-category") or Node("span", [])).text()) for li in news],
+           [("2025-03", "Mar 2025", "Talk"), ("2024-11", "Nov 2024", "")])
+
+    theses = page["thesis-list"]
+    expect("theses: only the open proposals", [li.attrs.get("id") for li in theses.all("li", "thesis")],
+           ["thesis-open-one"])
+    expect("theses: heading, level and area, title, methods",
+           [theses.first("h3").text(), theses.first("p", "thesis__kicker").text(),
+            theses.first("h4", "thesis__title").text(), theses.first("p", "thesis__detail").text()],
+           ["Thesis proposals", "Master's thesis · Clustering", "An open proposal", "Methods Cluster analysis, in R."])
+
+    with open(os.path.join(FIXTURE, "_output", "empty.html"), encoding="utf-8") as f:
+        empty = Tree(f.read()).by_id.get("nothing")
+    check("current research and theses: nothing at all without data (no empty section)",
+          empty is not None and not [c for c in empty.children if isinstance(c, Node)])
+
+    crumbs = [d for d in json_ld("story.html") if d.get("@type") == "BreadcrumbList"]
+    expect("story: breadcrumb for search engines, Home > Research > the story",
+           [(i["position"], i["name"], i["item"]) for i in crumbs[0]["itemListElement"]] if crumbs else None,
+           [(1, "Home", "https://example.org/"), (2, "Research", "https://example.org/research.html"),
+            (3, "Story", "https://example.org/story.html")])
+
+    graph = (json_ld("profile.html") or [{}])[0].get("@graph") or []
+    by_type = {n.get("@type"): n for n in graph}
+    site, person = by_type.get("WebSite", {}), by_type.get("ProfilePage", {}).get("mainEntity", {})
+    expect("structured data: a WebSite and a ProfilePage, linked by their ids",
+           [n.get("@type") for n in graph] + [site.get("@id"), site.get("publisher", {}).get("@id"),
+            by_type.get("ProfilePage", {}).get("isPartOf", {}).get("@id"), person.get("@id")],
+           ["WebSite", "ProfilePage", "https://example.org/#website", "https://example.org/#person",
+            "https://example.org/#website", "https://example.org/#person"])
+    expect("structured data: profiles in sameAs, without email and links marked sameas: false",
+           person.get("sameAs"), ["https://orcid.org/0000-0002-1825-0097", "https://github.com/example"])
+    expect("structured data: the ORCID iD as an identifier", person.get("identifier"),
+           [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0002-1825-0097"}])
 
 
 def new_tab(a):
@@ -354,6 +471,85 @@ def link_tests():
     check("new tab: links written by the publications shortcode (titles, DOIs)",
           links and all(new_tab(a) == NEW_TAB for a in links),
           ", ".join(f"{a.attrs.get('href')}: {new_tab(a)}" for a in links if new_tab(a) != NEW_TAB))
+
+
+def coauthor_tests():
+    """The co-author network (tests/fixture/coauthors.qmd, sample data/coauthors.bib)."""
+    with open(COAUTHORS_OUTPUT, encoding="utf-8") as f:
+        tree = Tree(f.read())
+    net = tree.by_id.get("network")
+    svg = net.first("svg", "coauthor-net") if net else None
+    if svg is None:
+        check("co-author network is drawn", False)
+        return
+
+    def plain(s):
+        return s.replace(NBSP, " ").strip()
+
+    nodes = {}
+    for g in svg.all("g", "cn-node"):
+        dot = g.first("circle", "cn-dot")
+        tip = plain(g.first("title").text())
+        nodes[g.attrs.get("data-i")] = {
+            "name": tip.split(":")[0], "tip": tip, "kind": [c for c in dot.classes if c != "cn-dot"],
+            "x": float(dot.attrs["cx"]), "y": float(dot.attrs["cy"]), "r": float(dot.attrs["r"])}
+    expect("co-author network: a circle for each co-author; the site's author, the publications without them "
+           "and the second way of writing a name are left out", sorted(n["name"] for n in nodes.values()),
+           ["A. Uno", "B. Due", "C. Tre", "D. Quattro", "E. F. Cinque"])
+    expect("co-author network: each circle has a tooltip with the name, the joint publications and their years",
+           sorted(n["tip"] for n in nodes.values()),
+           ["A. Uno: 10 joint publications, 2011–2020", "B. Due: 3 joint publications, 2011–2013",
+            "C. Tre: 1 joint publication, 2014", "D. Quattro: 1 joint publication, 2014",
+            "E. F. Cinque: 2 joint publications, 2018–2019"])
+    expect("co-author network: filled circle for 10 or more joint publications, ring for 3 to 9, small for 1 or 2",
+           {n["name"]: n["kind"] for n in nodes.values()},
+           {"A. Uno": ["cn-dot--core"], "B. Due": ["cn-dot--reg"], "C. Tre": ["cn-dot--occ"],
+            "D. Quattro": ["cn-dot--occ"], "E. F. Cinque": ["cn-dot--occ"]})
+    links = {tuple(sorted((nodes[l.attrs.get("data-a")]["name"], nodes[l.attrs.get("data-b")]["name"]))):
+             float(l.attrs.get("stroke-width")) for l in svg.all("line", "cn-link")}
+    expect("co-author network: a line between two co-authors of the same publication", sorted(links),
+           [("A. Uno", "B. Due"), ("A. Uno", "C. Tre"), ("A. Uno", "D. Quattro"), ("C. Tre", "D. Quattro")])
+    single = {w for pair, w in links.items() if pair != ("A. Uno", "B. Due")}
+    check("co-author network: the line of three joint publications is wider than those of one",
+          len(single) == 1 and links.get(("A. Uno", "B. Due"), 0) > max(single), str(links))
+    labels = [(plain(t.text()), nodes.get(t.attrs.get("data-i"), {}).get("name")) for t in svg.all("text", "cn-label")]
+    expect("co-author network: names next to the circles with 3 or more joint publications, most first",
+           labels, [("A. Uno", "A. Uno"), ("B. Due", "B. Due")])
+    layers = [(c.attrs.get("class"), sorted({k for d in c.all("circle", "cn-dot") for k in d.classes} - {"cn-dot"}))
+              for c in svg.children if isinstance(c, Node)]
+    expect("co-author network: drawn in order lines, circles with a name, names, small circles (which a name may touch)",
+           layers, [("cn-links", []), ("cn-nodes", ["cn-dot--core", "cn-dot--reg"]), ("cn-labels", []),
+                    ("cn-nodes", ["cn-dot--occ"])])
+    width, height = [float(v) for v in svg.attrs.get("viewbox", "0 0 0 0").split()[2:]]
+    circles = list(nodes.values())
+    outside = [c["name"] for c in circles if not (c["r"] <= c["x"] <= width - c["r"] and c["r"] <= c["y"] <= height - c["r"])]
+    close = [f"{a['name']} / {b['name']}" for i, a in enumerate(circles) for b in circles[i + 1:]
+             if math.hypot(a["x"] - b["x"], a["y"] - b["y"]) < a["r"] + b["r"] + 1.8]
+    check("co-author network: circles inside the drawing, 2 units apart", not outside and not close,
+          ", ".join(outside + close))
+    expect("co-author network: accessible name of the drawing", svg.attrs.get("aria-label"),
+           "Network of 5 co-authors, linked when they are co-authors of the same publication. "
+           "The list below gives the names and the number of joint publications.")
+    scroll = net.first("div", "chart-scroll")
+    expect("co-author network: the drawing, which may scroll sideways, can take the keyboard focus",
+           (scroll.attrs.get("tabindex"), scroll.attrs.get("role"), bool(scroll.attrs.get("aria-label")))
+           if scroll else None, ("0", "group", True))
+    expect("co-author network: legend", [plain(li.text()) for li in net.first("ul", "tl-legend").all("li")],
+           ["10 or more joint publications", "3 to 9", "1 or 2"])
+    expect("co-author network: caption with the numbers", plain(net.first("figcaption").text()),
+           "The network counts 5 co-authors in 12 publications; 1 other publication is single-authored. "
+           "I am not drawn, as I would be linked to every circle.")
+    rows = [[plain(c.text()) for c in tr.children if isinstance(c, Node)] for tr in net.first("tbody").all("tr")]
+    expect("co-author network: list of all co-authors, by joint publications and family name", rows,
+           [["A. Uno", "10", "2011–2020"], ["B. Due", "3", "2011–2013"], ["E. F. Cinque", "2", "2018–2019"],
+            ["D. Quattro", "1", "2014"], ["C. Tre", "1", "2014"]])
+    scripts = [s.attrs for s in tree.root.all("script") if "coauthor-network.js" in s.attrs.get("src", "")]
+    expect("co-author network: its script, once, deferred", [(a.get("src"), "defer" in a) for a in scripts],
+           [("assets/js/coauthor-network.js", True)])
+    with open(DOI_OUTPUT, encoding="utf-8") as f:
+        none = Tree(f.read()).by_id.get("no-coauthors")
+    check("co-author network: nothing at all when every publication is single-authored",
+          none is not None and not [c for c in none.children if isinstance(c, Node)])
 
 
 def doi_tests():
@@ -479,6 +675,19 @@ def data_checks():
     values = [d.lower() for _, d in dois]
     dupes = sorted({d for d in values if values.count(d) > 1})
     check("each DOI belongs to one entry only", not dupes, ", ".join(dupes))
+    # Names counted as one person by the co-author network (publications.aliases
+    # in _quarto.yml): both ways of writing the name must be among the authors,
+    # as the site writes them (initials, then the family name).
+    def site_name(person):
+        family, _, given = person.partition(",")
+        initials = " ".join("-".join(p[0] + "." for p in w.split("-") if p) for w in given.split())
+        return (initials + " " + family.strip().strip("{}")).strip()
+
+    authors = {site_name(p) for _, _, e in entries for p in re.split(r"\s+and\s+", field(e, "author") or "")}
+    aliases = (load_yaml("_quarto.yml").get("publications") or {}).get("aliases") or {}
+    wrong = [f"{a} -> {b}" for a, b in aliases.items() if a == b or a not in authors or b not in authors]
+    check("co-author network: each name of publications.aliases (_quarto.yml), and the name it counts as, "
+          "is written so in data/publications.bib", not wrong, "; ".join(wrong))
 
     research = load_yaml("data/research.yml").get("research", {})
     areas = research.get("areas") or []
@@ -652,11 +861,28 @@ def data_checks():
     circles = [(float(r), int(n)) for r, n in
                re.findall(r'<circle class="map-point"[^>]*r="([\d.]+)"><title>[^<]*: (\d+) citing work', cmap)]
     if circles:
+        # Radii are written with one decimal (error up to 0.05), and k comes from the rounded
+        # largest radius, so the expected radius carries a further error up to 0.05 * sqrt(n / n_max).
         r_max, n_max = max(circles, key=lambda c: c[1])
         k = r_max / n_max ** 0.5
-        off = [(r, n) for r, n in circles if abs(r - k * n ** 0.5) > 0.06]
+        off = [(r, n) for r, n in circles if abs(r - k * n ** 0.5) > 0.05 * (1 + (n / n_max) ** 0.5) + 1e-9]
     check("citation map: circle areas proportional to the number of citing works",
           circles and not off, f"{len(circles)} circles, not proportional: {off[:5] if circles else ''}")
+    dated = re.search(r"Only the \d+ of the (\d+) publications listed on this site on (\d{1,2} \w+ \d{4})", cmap)
+    check("citation map: the number of publications in the caption is dated", dated,
+          "re-render it: python3 scripts/citation_map.py --render-only")
+    if dated:
+        now = len(bib_entries(read("data/publications.bib")))
+        if now != int(dated.group(1)):
+            note(f"the citation map counts the {dated.group(1)} publications of {dated.group(2)}; the site now lists "
+                 f"{now}: to include the new ones, run python3 scripts/citation_map.py (OpenAlex)")
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import citation_map
+    base = {"citing_works": 100, "cities": [{}] * 50, "matched_doi": 40, "matched_confirmed": 0}
+    check("citation map: an update with much lower data is stopped, a normal one is not",
+          citation_map.drops(base, dict(base, citing_works=60)) and citation_map.drops(base, dict(base, matched_doi=39))
+          and citation_map.drops(base, dict(base, cities=[{}] * 30))
+          and not citation_map.drops(base, dict(base, citing_works=95, cities=[{}] * 48, matched_doi=41)))
     check("citation map: no tables, links or data files to download",
           "<table" not in cmap and "<a " not in cmap
           and not any(os.path.exists(os.path.join(ROOT, "data", f)) for f in ("citations.json", "citation-map.json")))
@@ -677,7 +903,7 @@ def data_checks():
     check("news: newest first", dates == sorted(dates, reverse=True), ", ".join(dates))
 
     software = load_yaml("data/software.yml").get("software") or []
-    kinds = {"shiny-app", "r-package", "research-code", "dataset", "tool"}
+    kinds = {"lab", "shiny-app", "r-package", "research-code", "teaching", "dataset", "tool"}
     links = {"app", "download", "docs", "repo", "cran", "data", "paper"}
     problems = []
     sw_ids = [str(p.get("id")) for p in software]
@@ -806,6 +1032,18 @@ def analytics_tests():
     footer = (config["website"].get("page-footer") or {}).get("right", "")
     check("footer: says that visits are counted with GoatCounter (link to its privacy policy), not 'No analytics'",
           'href="https://www.goatcounter.com/privacy"' in footer and "analytics" not in footer.lower(), footer)
+    # GoatCounter sends location.search with every visit (q:), and the address
+    # of a page is the referrer of the next one: the words typed in the
+    # publication search must stay in the fragment (#search?q=...), which
+    # never leaves the browser.
+    js = read("assets/js/pub-search.js")
+    code = "\n".join(l for l in js.splitlines() if not l.strip().startswith("//"))
+    check("visit statistics: the publication search keeps its filters in the fragment (#search?...), "
+          "never in the query string sent to the server and to GoatCounter",
+          'var PREFIX = "#search?";' in code
+          and "history.replaceState(history.state, \"\", location.pathname + location.search + hash)" in code
+          and "new URLSearchParams(location.search)" not in code
+          and not re.search(r'"\?"\s*\+', code), "assets/js/pub-search.js")
 
 
 def main():

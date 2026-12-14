@@ -2,9 +2,9 @@
 title: About
 subtitle: Statistician at the University of Cagliari, working between methodology and applications.
 description: >-
-  Academic background, positions, visiting appointments, conference
-  presentations, service and professional activities of Luca Frigau,
-  Associate Professor of Statistics at the University of Cagliari.
+  Luca Frigau, Associate Professor of Statistics at the University of
+  Cagliari: profile, visiting, conference talks, academic service and
+  knowledge transfer.
 toc: true
 ---
 
@@ -30,40 +30,6 @@ data science to public and private organizations.
 
 My full curriculum vitae is available on my
 [University of Cagliari page](https://web.unica.it/unica/en/ateneo_s07_ss01_sss01.page?contentId=SHD31058).
-
-## Academic positions
-
-All at the Department of Economics and Business Sciences, University of Cagliari.
-
-2024–present
-:   Associate Professor of Statistics
-
-2021–2024
-:   Assistant Professor of Statistics (tenure-track researcher, RTD-B)
-
-2017–2021
-:   Assistant Professor of Statistics (fixed-term researcher, RTD-A)
-
-2017
-:   Postdoctoral researcher in Statistics: decision support systems for data management
-
-2015–2016
-:   Research grant: recursive partitioning algorithms for multilevel data and causal inference
-
-## Education
-
-2016
-:   Joint PhD in Probability and Mathematical Statistics, Charles University,
-    Prague (supervisor: Jaromír Antoch), and in Environmental and Applied
-    Botany, University of Cagliari (supervisors: Francesco Mola and Gianluigi
-    Bacchetta). Thesis: *Morpho-Colorimetric and Non-Parametric Analysis in
-    Statistical Classification of Vascular Flora*.
-
-2010
-:   Master's degree in Managerial Economics, University of Cagliari, 110/110 cum laude
-
-2008
-:   Bachelor's degree in Economics and Business Management, University of Cagliari, 110/110 cum laude
 
 ## International academic activities {#international}
 
@@ -111,7 +77,10 @@ and Industrial Statistics (ISBIS) · Italian Statistical Society (SIS) and its
 Classification and Data Analysis Group (CLADAG) · Associazione per la
 Statistica Applicata (ASA)
 
-## Professional experience
+## Innovation and knowledge transfer {#knowledge-transfer}
+
+Alongside research and teaching, I work on the transfer of statistical
+methods to firms and public institutions.
 
 ```{=html}
 <div class="org">

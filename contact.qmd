@@ -34,6 +34,14 @@ Office hours and any changes to them are announced on my
 :::
 ::::
 
+## Collaboration {#collaboration}
+
+I am glad to hear from colleagues interested in research collaborations and
+joint projects on statistical learning, clustering, tree-based models and text
+mining, and on their applications. Institutions and organizations interested
+in applying these methods to their own questions are welcome to write too.
+Email is the best way to start.
+
 ## {{< icon location >}} Location {#location}
 
 {{< include _contact-map.md >}}

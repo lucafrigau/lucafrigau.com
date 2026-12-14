@@ -7,7 +7,9 @@
 # Fields of each entry:
 #   id        short unique identifier (lowercase letters, digits, hyphens)
 #   title     name shown on the card
-#   kind      shiny-app | r-package | research-code | dataset | tool
+#   kind      lab | shiny-app | r-package | research-code | teaching | dataset | tool
+#             (lab: a demonstration of the Interactive Statistics Lab, see
+#             README.md; teaching: software made for a course)
 #   status    active (default) | archived | draft (draft = not published)
 #   featured  true to show the card on the Home page
 #   year      year of the first public release (optional)
@@ -34,14 +36,14 @@
 software:
   - id: analisimercato
     title: AnalisiMercato
-    kind: tool
+    kind: teaching
     year: 2026
     summary: >
       A [jamovi](https://www.jamovi.org) module for my Market Analysis course
       at the University of Cagliari: sample size and probability sampling
       designs, hierarchical cluster analysis and principal component analysis,
       with an Italian interface and four teaching data sets.
-    tech: [jamovi, R, Teaching]
+    tech: [jamovi, R]
     links:
       download: https://github.com/lucafrigau/AnalisiMercato/releases/latest
       repo: https://github.com/lucafrigau/AnalisiMercato

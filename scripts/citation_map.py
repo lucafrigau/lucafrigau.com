@@ -3,6 +3,14 @@
 Usage:
     python3 scripts/citation_map.py                # new data from OpenAlex
     python3 scripts/citation_map.py --render-only  # redraw the map from the saved data
+    python3 scripts/citation_map.py --force        # new data, even if much lower than before
+
+Safeguard: if the new data are much lower than the saved ones (fewer than
+80% of the citing works or of the cities, or fewer publications matched),
+the script stops and changes nothing, because that usually means an
+incomplete answer from OpenAlex rather than lost citations. Check, then use
+--force. Before new data replace the saved ones, these are copied to
+.cache/citation-map.previous.json.
 
 Data: OpenAlex (https://openalex.org, open data under CC0). The script finds
 the works of the author through the ORCID iD and matches them with the
@@ -25,6 +33,7 @@ Writes:
     _citation-map.md                 map and caption, included by publications.qmd
     .cache/citation-map.json         aggregated counts used by the map (local, not versioned)
     .cache/citation-matching.json    how the publications were matched (local, for checking)
+    .cache/citation-map.previous.json  the data saved before the last update (local)
 
 Only the map is published: no list of citing works, institutions or other
 raw data. Re-run it from time to time (for example every few months) and
@@ -348,7 +357,10 @@ def render(data):
             f'authors in {len(countries)} countries; the countries with the most citing works are {series(top)}. '
             f'Source: OpenAlex, {date.day} {date.strftime("%B %Y")}; the map is indicative.')
     # The method and its limits, in an element that opens on request.
-    method = (f'Only the {matched} of the {data["publications"]} publications on this site that OpenAlex '
+    # The number of publications is the one of the day of the data, which the
+    # caption states: it stays true when new publications are added.
+    method = (f'Only the {matched} of the {data["publications"]} publications listed on this site on '
+              f'{date.day} {date.strftime("%B %Y")} that OpenAlex '
               f'identifies {how} are included; matches by title alone are not used. Places are the institutional '
               f'affiliations of the authors of the citing works, and a work with authors in several places counts '
               f'once in each. Self-citations ({data["self_citations_excluded"]} works) are excluded')
@@ -374,6 +386,20 @@ def render(data):
     return "\n".join(md)
 
 
+def drops(old, new):
+    """What fell sharply between the saved data and the new ones (empty: nothing)."""
+    out = []
+    if new["citing_works"] < 0.8 * old["citing_works"]:
+        out.append(f"citing works {old['citing_works']} -> {new['citing_works']}")
+    if len(new["cities"]) < 0.8 * len(old["cities"]):
+        out.append(f"cities {len(old['cities'])} -> {len(new['cities'])}")
+    old_matched = old["matched_doi"] + old["matched_confirmed"]
+    new_matched = new["matched_doi"] + new["matched_confirmed"]
+    if new_matched < old_matched:
+        out.append(f"publications matched {old_matched} -> {new_matched}")
+    return out
+
+
 if __name__ == "__main__":
     os.makedirs(CACHE, exist_ok=True)
     saved = os.path.join(CACHE, "citation-map.json")
@@ -384,6 +410,15 @@ if __name__ == "__main__":
             data = json.load(f)
     else:
         data, report = collect()
+        if os.path.exists(saved):
+            with open(saved, encoding="utf-8") as f:
+                old = json.load(f)
+            fell = drops(old, data)
+            if fell and "--force" not in sys.argv[1:]:
+                sys.exit("The new data are much lower than the saved ones (" + "; ".join(fell) + "). "
+                         "Nothing was changed. Check OpenAlex, then re-run with --force to use them.")
+            with open(os.path.join(CACHE, "citation-map.previous.json"), "w", encoding="utf-8") as f:
+                json.dump(old, f, ensure_ascii=False, indent=1)
         with open(saved, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=1)
         with open(os.path.join(CACHE, "citation-matching.json"), "w", encoding="utf-8") as f:

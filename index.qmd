@@ -1,9 +1,8 @@
 ---
 description: >-
-  Luca Frigau is Associate Professor of Statistics at the University of
-  Cagliari, Italy. He develops statistical learning methods (tree-based
-  models, clustering methods, text mining) and applies them to
-  tourism, health, transport and the life sciences.
+  Luca Frigau, Associate Professor of Statistics, University of Cagliari:
+  statistical learning, clustering, decision trees, text mining and their
+  applications.
 image: assets/img/social-card.png
 image-alt: "Luca Frigau, Associate Professor of Statistics, University of Cagliari"
 page-layout: full
@@ -23,9 +22,13 @@ Associate Professor of Statistics · University of Cagliari
 # Luca Frigau
 
 ::: {.lead}
-I develop statistical learning methods (tree-based models, clustering
-methods and text mining) and apply them to questions in tourism, health,
-transport and the life sciences.
+Statistical learning: reliability, interpretability and applications.
+:::
+
+::: {.hero-summary}
+My research focuses on developing reliable and interpretable statistical
+learning methods, with particular interests in clustering, tree-based models
+and text mining.
 :::
 
 ::: {.affiliation}
@@ -50,15 +53,21 @@ Research
 
 ## Questions I work on
 
+### Current research {#current-research}
+
+{{< current-research style="compact" >}}
+
+### Research stories {#research-stories}
+
 ::: {.section-intro}
 Five lines of research, each told as a story with an illustration: the
 question it started from and how the work has developed since.
 :::
 
-{{< research-areas which="stories" >}}
+{{< research-areas which="stories" heading-level="4" >}}
 
 ::: {.more-link}
-[All research, including applied work and funded projects →](research.qmd)
+[All research, including current work, applied work and funded projects →](research.qmd)
 :::
 ::::
 
@@ -100,8 +109,7 @@ Software
 ## Code, data and apps
 
 ::: {.section-intro}
-Code and data that accompany my articles. Interactive R Shiny applications
-will be listed here as they are released.
+Code and data that accompany my articles.
 :::
 
 {{< projects featured="true" limit="3" heading-level="3" >}}

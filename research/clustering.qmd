@@ -1,10 +1,8 @@
 ---
 pagetitle: Clustering
 description: >-
-  How a line of research on cluster analysis developed: clustering methods in
-  applied problems, network-based semi-supervised clustering (NeSSC) and its
-  extensions, and the validation of partitions. A research story by Luca
-  Frigau.
+  A research story by Luca Frigau on cluster analysis: clustering in applied
+  problems, semi-supervised clustering (NeSSC), validation of partitions.
 title-block-style: none
 ---
 

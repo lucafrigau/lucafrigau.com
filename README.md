@@ -91,8 +91,9 @@ _quarto.yml               configurazione centrale: navigazione, dati personali, 
 index.qmd                 Home
 about.qmd                 About
 research.qmd              Research (metodi e ambiti, filoni, altre linee di ricerca, progetti finanziati)
-research/                 una pagina per ciascun filone di ricerca ("research story")
-publications.qmd          Publications (con la timeline e la mappa delle citazioni)
+research/                 una pagina per ciascun filone di ricerca ("research story");
+                          _metadata.yml dà a queste pagine la classe story-page
+publications.qmd          Publications (con la timeline, la mappa delle citazioni e la rete dei coautori)
 _citation-map.md          mappa delle citazioni, generata da scripts/citation_map.py
 _contact-map.md           mappa della pagina Contact, generata da scripts/contact_map.py
 _travel-map.md            mappa, pannelli dei marcatori ed elenco delle attività internazionali (About), generati da scripts/travel_map.py
@@ -104,6 +105,8 @@ news.qmd                  News (elenco completo; le ultime quattro sono in Home)
 data/
   publications.bib        pubblicazioni (BibTeX), unica fonte per tutto il sito
   research.yml            filoni e aree di ricerca (schede, timeline)
+  current.yml             ricerca in corso (pagina Research e Home)
+  theses.yml              proposte di tesi (pagina Teaching; vuoto: non compare nulla)
   applications.yml        ambiti di applicazione dei filoni (diagramma della pagina Research)
   news.yml                notizie datate (Home e pagina News)
   software.yml            software, repository e applicazioni Shiny
@@ -116,16 +119,20 @@ assets/
   img/stories/            illustrazioni dei filoni (SVG generati da scripts/make_figures.py)
   html/                   piccoli frammenti HTML inclusi in ogni pagina
   js/travel-map.js        pannelli dei marcatori della mappa delle attività internazionali (About)
+  js/pub-search.js        ricerca e filtri della pagina Publications
+  js/coauthor-network.js  evidenzia i collegamenti nella rete dei coautori (Publications)
   js/goatcounter.v5.js    conteggio delle visite (copia esatta dello script di GoatCounter)
 _extensions/site/         componenti Lua che generano elenchi, schede e grafici dai file dati;
                           links.lua apre in una nuova scheda i link verso altri siti;
-                          contents.lua scrive "Explore this story" nelle Research Stories
+                          contents.lua scrive "Explore this story" e il percorso
+                          Home > Research > storia (dati strutturati) nelle Research Stories
 scripts/
   make_figures.py         disegna le illustrazioni dei filoni (dati simulati, riproducibili)
   citation_map.py         aggiorna la mappa delle citazioni
   travel_map.py           disegna la mappa delle attività internazionali (About)
   contact_map.py          disegna la mappa della pagina Contact (dati OpenStreetMap)
   check_links.py          controllo dei link interni ed esterni
+  check_site.py           controllo delle pagine compilate: metadati, titoli, segnaposto, terze parti
   audit_a11y.py           controlli automatici di accessibilità in Chrome
   check_travel_map.py     prova i pannelli della mappa (About) in Chrome: mouse, tastiera, tocchi
   screenshots.py          screenshot a pagina intera (desktop e mobile, tema chiaro o scuro)
@@ -145,8 +152,8 @@ locale: è esclusa da Git e non va pubblicata.
 ### Aggiungere una pubblicazione
 
 Tutte le pubblicazioni sono in `data/publications.bib`. Le pagine Publications,
-Home e Research, compresa la timeline, si aggiornano da sole alla compilazione
-successiva.
+Home e Research, compresi la timeline e la rete dei coautori, si aggiornano da
+sole alla compilazione successiva.
 
 1. Copiare la voce BibTeX (da Scopus, Google Scholar, dal sito dell'editore o
    da `https://doi.org/<DOI>` con il pulsante "Cite") nella sezione giusta del
@@ -206,6 +213,19 @@ Regole utili:
   non valido non diventa un collegamento e la compilazione lo segnala. In
   mancanza del DOI si può usare `url = {...}`.
 - **Titoli in italiano**: aggiungere `langid = {italian}`.
+- **Coautori**: la rete dei coautori (pagina Publications) usa i nomi come
+  sono scritti nel campo `author`, con le iniziali. Se la stessa persona
+  compare in due forme (per esempio `Vullo, S.` e `Vullo, S. S.`), si scrive
+  in `publications.aliases` di `_quarto.yml` quale forma vale come l'altra
+  (`"S. Vullo": "S. S. Vullo"`); gli elenchi delle pubblicazioni restano come
+  nel file. I test controllano che entrambe le forme compaiano davvero nel
+  file. Due persone diverse con lo stesso cognome e le stesse iniziali
+  verrebbero invece contate come una sola: va controllato a occhio
+  nell'elenco *List of co-authors*. Se il nome di una persona con 3–9
+  pubblicazioni in comune non trova posto nel disegno, la compilazione dà
+  l'avviso `coauthor-network: no room in the drawing for the name of …`:
+  non è un errore e non ferma la pubblicazione; il nome resta nel
+  suggerimento del cerchio e nell'elenco.
 - **Pubblicazioni citate nella pagina Research**: si indicano per chiave in
   `data/research.yml` (campo `publications`).
 
@@ -233,13 +253,20 @@ Software & Apps non appena esiste almeno un'applicazione. Con
 se il repository è pubblico, anche le bozze sono leggibili su GitHub.
 
 Lo stesso procedimento vale per pacchetti R (`kind: r-package`, con il link
-`cran` se il pacchetto è su CRAN), codice di ricerca (`research-code`) e dati
-(`dataset`).
+`cran` se il pacchetto è su CRAN), codice di ricerca (`research-code`),
+software per la didattica (`teaching`, sezione *Software for teaching*) e dati
+(`dataset`). Il tipo `lab` è riservato alle dimostrazioni dell'Interactive
+Statistics Lab (sezione *Interactive Statistics Lab*, in cima alla pagina):
+la sezione non esiste finché non c'è una dimostrazione funzionante, e una
+dimostrazione si aggiunge come una qualsiasi applicazione (con il link `app`),
+solo quando è completa e approvata.
 
 ### Aggiungere una notizia
 
 In `data/news.yml`, aggiungere in cima una voce con `date` (anno e mese,
-`AAAA-MM`) e `text` (una o due frasi, Markdown ammesso). La Home mostra le
+`AAAA-MM`), `category` (facoltativa, mostrata sotto la data: `publication`,
+`talk`, `session`, `software`, `appointment`, `teaching`, `project`) e `text`
+(una o due frasi, Markdown ammesso). La Home mostra le
 prime quattro, la pagina News tutte. I collegamenti a pagine del sito si
 scrivono dalla cartella del progetto, per esempio
 `[Read the story](research/heaping.qmd)`. Meglio poche notizie significative
@@ -277,6 +304,29 @@ L'ordine degli ambiti nel file è quello del diagramma: conviene metterli
 vicino ai filoni a cui sono collegati, per ridurre gli incroci. I test
 controllano che le chiavi esistano, che appartengano a un filone con storia e
 che ogni filone raggiunga almeno un ambito.
+
+### Ricerca in corso
+
+`data/current.yml` descrive le domande su cui si lavora adesso: compaiono
+nella sezione *Current research* della pagina Research (domanda come titolo,
+testo, progetto finanziato, ultimi contributi, link alla sezione della
+storia) e, solo come domande, in Home. Ogni voce ha `id`, `area` (l'`id` di
+un filone di `research.yml`), `question`, `text`, `status`, `since` e,
+facoltativi, `project`, `story` (la pagina della storia, anche con
+`#sezione`) e `publications` (chiavi BibTeX, dalla più recente). Si pubblica
+solo ciò che è già pubblico: progetti finanziati e risultati presentati.
+Solo le voci con `status: active` compaiono sul sito; `paused` e `completed`
+restano nel file (che però, essendo il repository pubblico, è leggibile su
+GitHub). Conviene rivederlo ogni sei mesi.
+
+### Proposte di tesi
+
+`data/theses.yml` contiene le proposte di tesi (modello commentato nel file).
+Nella pagina Teaching, sotto *Supervision*, compaiono solo le proposte con
+`status: open`; se non ce n'è nessuna, la sezione non compare affatto. Le
+proposte si scrivono a mano, una per una: nessuna va generata
+automaticamente o presentata come disponibile se non lo è, e gli studenti non
+si nominano.
 
 ### Modificare le Research Stories
 
@@ -365,7 +415,18 @@ in `.cache/`, cartella locale esclusa da Git, i conteggi aggregati e il
 resoconto degli abbinamenti (`citation-matching.json`): per confermare un
 abbinamento incerto basta aggiungere alla voce il campo `openalex` indicato
 dallo script. Con `--render-only` ridisegna la mappa dai conteggi salvati,
-senza collegarsi a OpenAlex. Il sito non pubblica dati delle citazioni né
+senza collegarsi a OpenAlex.
+
+Se i nuovi dati sono molto più bassi dei precedenti (meno dell'80% dei lavori
+citanti o delle città, oppure meno pubblicazioni abbinate), lo script si
+ferma senza cambiare nulla: di solito è una risposta incompleta di OpenAlex,
+non citazioni perse. Dopo un controllo, `--force` usa comunque i nuovi dati.
+Prima di sostituirli, i dati salvati vengono copiati in
+`.cache/citation-map.previous.json`. La didascalia indica il numero di
+pubblicazioni del sito alla data dei dati (*of the 103 publications listed on
+this site on 27 October 2026*), quindi resta vera quando se ne aggiungono di
+nuove; `tests/run_tests.py` ricorda con una nota quando il numero attuale è
+diverso. Il sito non pubblica dati delle citazioni né
 offre file da scaricare; i numeri visibili nella mappa restano comunque
 leggibili nel codice della pagina, come per ogni sito statico. I confini dei paesi vengono da Natural Earth (pubblico dominio).
 OpenAlex copre le citazioni in modo diverso da Google Scholar e Scopus: la
@@ -477,7 +538,7 @@ verifica la regola su tutte le pagine.
 ### Aggiornare insegnamenti, profilo e contatti
 
 - Insegnamenti dell'anno: `teaching.qmd` (sezione *Courses in …*).
-- Biografia, posizioni, servizi, SmartLab: `about.qmd`; visiting e
+- Biografia, servizi, SmartLab: `about.qmd`; visiting e
   presentazioni a convegni: `data/academic_travel.yml` (vedi sopra).
 - Dati usati in più pagine (qualifica, email, profili accademici, collegamenti
   della Home e della pagina Contact, dati strutturati per i motori di ricerca):
@@ -486,7 +547,10 @@ verifica la regola su tutte le pagine.
 ### Cambiare colori e caratteri
 
 Lo stile è in `assets/scss/theme.scss`; i colori sono definiti all'inizio del
-file, con il rapporto di contrasto rispetto allo sfondo. Il tema scuro
+file, con il rapporto di contrasto rispetto allo sfondo, insieme ai raggi degli
+angoli (`$radius-sm` 6 px per campi e pulsanti, `$radius-md` 8 px per
+riquadri e pannelli, `$radius-lg` 10 px per le schede grandi, `$radius-pill`
+per le estremità arrotondate). Il tema scuro
 (`assets/scss/dark.scss`) ridefinisce solo i colori. Il sito segue la
 preferenza del sistema del visitatore; il pulsante nella barra di navigazione
 passa da un tema all'altro e il browser ricorda la scelta (in locale, senza
@@ -504,15 +568,20 @@ sovrascrivere una compilazione avviata a parte):
 python3 tests/run_tests.py                         # test dei componenti e dei dati
 quarto render
 python3 scripts/check_links.py _site               # link interni (bloccante)
+python3 scripts/check_site.py _site                # metadati, titoli, segnaposto, terze parti (bloccante)
 python3 scripts/check_links.py _site --external    # anche link esterni
 ```
 
 - `tests/run_tests.py` compila il progetto di prova `tests/fixture/` (dati di
   esempio, non pubblicazioni reali) e ne controlla il risultato: ordinamento,
   pubblicazioni selezionate, autori evidenziati, collegamenti a DOI e codice,
-  riassunti, riquadro *Cite*, lingua, conteggi, timeline, link in una nuova
+  riassunti, riquadro *Cite*, lingua, conteggi, timeline, rete dei coautori
+  (persone, collegamenti, nomi scritti in due modi, elenco), link in una nuova
   scheda (anche con un `rel` già presente), citazioni nel testo, *Explore
-  this story*. Poi controlla la coerenza dei dati veri del sito (chiavi
+  this story*, linea di ricerca di ogni voce, modulo di ricerca delle
+  pubblicazioni, ricerca in corso, categorie delle notizie, proposte di tesi
+  (anche il caso senza dati, che non deve mostrare nulla), percorso
+  Home > Research > storia e dati strutturati del profilo. Poi controlla la coerenza dei dati veri del sito (chiavi
   BibTeX, aree, file delle figure, articoli citati nelle Research Stories,
   mappa delle attività internazionali con pannelli, elenco e distanze dei
   marcatori, notizie, software), che il sito non includa le pagine di prova,
@@ -522,6 +591,17 @@ python3 scripts/check_links.py _site --external    # anche link esterni
   l'ultimo rendering del progetto di prova (`tests/fixture/_output/`) e
   funziona anche senza Quarto: salta solo il controllo delle pagine del
   sito, che chiede a Quarto l'elenco delle pagine.
+- `check_site.py` controlla ogni pagina compilata: lingua, titolo,
+  descrizione (avviso oltre 160 caratteri), indirizzo canonico, tag Open
+  Graph, un solo `h1` e titoli senza livelli saltati, testo alternativo delle
+  immagini, id duplicati, dati strutturati validi, nessun segnaposto nel testo
+  (`TODO`, `FIXME`, `TBD`, `DA COMPLETARE`, `DA VERIFICARE`, *lorem ipsum*),
+  nessuno script, foglio di stile o immagine da terzi (salvo GoatCounter) e
+  nulla caricato in `http://`; la pagina 404 non deve essere indicizzata e la
+  sitemap deve elencare tutte e sole le altre pagine. È eseguito anche dal
+  workflow. Le informazioni mancanti si segnano nei sorgenti proprio con
+  `DA COMPLETARE` o `DA VERIFICARE`: se finiscono in una pagina, il controllo
+  blocca la pubblicazione.
 - `check_links.py` si ferma con un errore se `_site` manca, è vuota o non
   contiene `index.html`. I DOI sono verificati con il servizio del sistema
   DOI, che dice se un DOI esiste senza passare dagli editori. Altri siti
@@ -537,18 +617,19 @@ python3 scripts/screenshots.py --out review/screenshots
 python3 scripts/screenshots.py --out review/screenshots --scheme dark
 ```
 
-`audit_a11y.py` apre ogni pagina in Chrome a 1280 e 320 px, nei due temi, con
-zoom al 200 % e con il testo raddoppiato, e controlla contrasto (anche dei
+`audit_a11y.py` apre ogni pagina in Chrome a 1280 e 320 px, nei due temi, a
+768 px (tablet in verticale), con zoom al 200 % e con il testo raddoppiato, e controlla contrasto (anche dei
 testi nei grafici), nomi accessibili, titoli, adattamento senza scorrimento
 orizzontale e senza testo tagliato (un taglio con i puntini di sospensione
 conta come voluto solo se il browser li disegna davvero), dimensione dei
-controlli e focus visibile con il tasto Tab. Con
+controlli, blocchi di contenuto disegnati uno sopra l'altro (per esempio un
+riquadro sopra il testo che lo segue) e focus visibile con il tasto Tab. Con
 `--axe` esegue anche [axe-core](https://github.com/dequelabs/axe-core), il
 controllo automatico più diffuso (regole WCAG 2.0-2.2, livelli A e AA, e
 buone pratiche). axe-core non è incluso nel progetto: il file `axe.min.js` si
 trova nel pacchetto `axe-core` su npm, per esempio
-`https://registry.npmjs.org/axe-core/-/axe-core-4.14.0.tgz` (cartella
-`package/` dell'archivio; versione usata per le verifiche: 4.14.0). Senza
+`https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz` (cartella
+`package/` dell'archivio; versione usata per le verifiche: 4.14.1). Senza
 `--axe` lo script funziona lo stesso. Quando axe non riesce a decidere un
 contrasto (testi nei grafici SVG, testi di un solo carattere, celle di una
 tabella che scorre), lo script lo misura sulla pagina renderizzata: confronta
@@ -662,6 +743,13 @@ il link alla privacy policy di GoatCounter.
   *Use SRI with count.js?* della sua documentazione).
 - **Anteprima e test** non vengono contati: GoatCounter ignora le pagine
   servite da `localhost` o da indirizzi della rete locale.
+- **Dati minimi**: lo script invia anche la parte dell'indirizzo dopo il `?`
+  (`location.search`), e l'indirizzo di una pagina diventa il referrer della
+  pagina successiva. Per questo la ricerca nelle pubblicazioni tiene i filtri
+  dopo il `#` (`publications.html#search?q=...&line=...`): quella parte resta
+  nel browser e non arriva né a GitHub Pages né a GoatCounter. Le nuove
+  funzioni che salvano scelte nell'indirizzo devono fare lo stesso (un test
+  lo controlla per la ricerca).
 - **Le proprie visite**: per non contarle, aprire una volta in ogni browser
   `https://lucafrigau.com/#toggle-goatcounter`; aprirlo di nuovo riattiva il
   conteggio.
@@ -687,6 +775,8 @@ Ogni tre mesi, circa un'ora:
       "in press";
 - [ ] una o due notizie significative in `data/news.yml`, togliendo quelle
       ormai superate dalla Home se necessario;
+- [ ] ogni sei mesi: ricerca in corso in `data/current.yml` (domande,
+      ultimi contributi, stato) e proposte di tesi in `data/theses.yml`;
 - [ ] mappa delle citazioni: `python3 scripts/citation_map.py`;
 - [ ] nuovi visiting o presentazioni in `data/academic_travel.yml`, poi
       `python3 scripts/travel_map.py`;
@@ -715,6 +805,7 @@ Gli elenchi sono generati dai file dati tramite l'estensione locale
 | `{{< pubcount type="article" >}}` | numero di pubblicazioni di un tipo |
 | `{{< pub-timeline >}}` | timeline delle pubblicazioni per anno e linea di ricerca, con tabella |
 | `{{< pub-lines >}}` | pubblicazioni per linea di ricerca e tipo (barre), con tabella |
+| `{{< coauthor-network >}}` | rete dei coautori: un cerchio per persona, una linea tra due coautori della stessa pubblicazione; nomi accanto ai cerchi con almeno 3 pubblicazioni in comune, elenco completo sotto; disegnata alla compilazione da `data/publications.bib` (`_extensions/site/lib/coauthors.lua`), sempre uguale a parità di file |
 | `{{< applications >}}` | filoni e ambiti di applicazione (`applications.yml`), con l'elenco dei lavori dietro ogni curva (pagina Research) |
 | `{{< result-bars labels="A\|B" values="5\|3" highlight="A" caption="…" >}}` | un risultato di un articolo a barre (valori scritti nella pagina, fonte nella didascalia) |
 | `{{< icon email >}}` | piccola icona decorativa prima di un titolo (`location`, `clock`, `teaching`, `university`, …); il titolo deve avere un id esplicito, per esempio `## {{< icon clock >}} Office hours {#office-hours}` |
@@ -727,5 +818,8 @@ Gli elenchi sono generati dai file dati tramite l'estensione locale
 | `{{< story-figure files="a.svg,b.svg" labels="A\|B" caption="…" >}}` | figura a pannelli SVG con etichette e didascalia |
 | `{{< story-nav >}}` | collegamenti agli altri filoni (in fondo alle pagine dei filoni) |
 | `{{< news limit="4" >}}` | notizie di `news.yml` (tutte se manca `limit`) |
+| `{{< current-research >}}` | ricerca in corso (`current.yml`), solo le voci `active` (`style="compact"`: solo le domande, per la Home) |
+| `{{< pub-search >}}` | ricerca e filtri (testo, linea, tipo, anni) degli elenchi completi delle pubblicazioni; i filtri restano nell'indirizzo dopo il `#` (`#search?q=...`), così una selezione si può condividere; senza JavaScript resta l'elenco completo |
+| `{{< theses >}}` | proposte di tesi aperte (`theses.yml`); nulla se non ce ne sono |
 | `{{< profile-links style="inline" >}}` | collegamenti ai profili (`style="list"`, `exclude="Email"`) |
-| `{{< jsonld >}}` | dati strutturati schema.org (solo Home) |
+| `{{< jsonld >}}` | dati strutturati schema.org (solo Home): sito, pagina del profilo e persona, con l'ORCID come identificativo; i profili di `person.links` vanno in `sameAs`, tranne l'email e i link con `sameas: false` (per esempio il CV) |
