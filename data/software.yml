@@ -34,6 +34,24 @@
 #      paper: https://doi.org/10.xxxx/xxxxx
 
 software:
+  - id: sword
+    title: SWORD
+    kind: r-package
+    year: 2026
+    summary: >
+      R package that implements SWORD (Support Vector Machine Weighted Oblique
+      Random Decision Forests): random forests for regression built from TORS
+      oblique trees, in which a weighted support vector machine with a linear
+      kernel defines the split at each node. It fits trees and forests, makes
+      predictions and computes variable importance. I co-authored it with
+      Andrea Carta, who maintains it.
+    tech: [R, C++, Random forests]
+    links:
+      cran: https://CRAN.R-project.org/package=SWORD
+      repo: https://github.com/acarta88/sword-package
+      paper: https://doi.org/10.1007/s11634-026-00719-z
+    note: GPL-3 license.
+
   - id: analisimercato
     title: AnalisiMercato
     kind: teaching

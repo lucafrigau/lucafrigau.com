@@ -44,6 +44,9 @@ Key paper
 Latest
 :   Oblique random forests for regression (*Advances in Data Analysis and
     Classification*, 2026)
+
+Code
+:   [R package SWORD on CRAN](https://CRAN.R-project.org/package=SWORD)
 :::
 
 ## The question
@@ -159,6 +162,8 @@ and an interpretable ensemble of oblique trees based on weighted support
 vector machines ({{< cite carta2026interpretable text="IFCS 2026" >}}).
 Oblique random forests for regression, built with weighted support vector
 machines, are the subject of the latest article ({{< cite carta2026oblique >}}).
+TORS and these forests are implemented in the R package
+[SWORD](../software.qmd#sw-sword), available on CRAN.
 
 ## Multivariate regression trees for territorial data [2023–2026]{.period} {#mrt}
 

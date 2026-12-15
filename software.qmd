@@ -2,8 +2,8 @@
 title: Software & Apps
 subtitle: Code, data and interactive applications that accompany my research and teaching.
 description: >-
-  Software by Luca Frigau: research code and data that accompany his articles,
-  and a jamovi module for teaching market analysis.
+  Software by Luca Frigau: an R package on CRAN, research code and data that
+  accompany his articles, and a jamovi module for teaching market analysis.
 ---
 
 I work mainly in R. This page collects public code and data related to my
